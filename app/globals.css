@@ -464,3 +464,59 @@ button, textarea { font: inherit; }
  .main-menu { width:min(326px,89vw); padding-left:14px; padding-right:14px; }
  .sidebar-top { padding-bottom:20px; }
 }
+
+
+/* Menú AION ampliado: jerarquía y lectura mejoradas en móvil y escritorio. */
+.main-menu {
+  width: min(370px, 91vw);
+  padding: 25px 19px 17px;
+}
+.sidebar-top { padding-bottom: 27px; }
+.menu-brand .brand-mark { width: 32px; height: 32px; }
+.menu-brand span { font-size: 19px; }
+.sidebar-close { width: 39px; height: 39px; font-size: 25px; }
+.sidebar-new-chat {
+  min-height: 56px;
+  gap: 15px;
+  padding: 0 16px;
+  border-radius: 15px;
+  font-size: 16px;
+}
+.sidebar-new-chat .aion-glyph { width: 31px; height: 31px; flex-basis: 31px; font-size: 23px; }
+.sidebar-new-chat b { font-size: 14px; }
+.sidebar-search {
+  height: 51px;
+  margin: 15px 0 27px;
+  padding: 0 15px;
+  border-radius: 14px;
+}
+.sidebar-search input { font-size: 15px; }
+.sidebar-search .glyph-search { font-size: 24px; }
+.sidebar-section { margin-bottom: 29px; }
+.sidebar-heading { padding: 0 10px 12px; font-size: 10px; letter-spacing: 1.7px; }
+.sidebar-item,.sidebar-history-item {
+  min-height: 51px;
+  gap: 15px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.aion-glyph {
+  width: 34px; height: 34px; flex-basis: 34px;
+  border-radius: 11px; font-size: 19px;
+}
+.glyph-core { font-size: 24px; }
+.glyph-orbit { font-size: 24px; }
+.glyph-image,.glyph-library { font-size: 19px; }
+.glyph-project { font-size: 20px; }
+.sidebar-item em { font-size: 9px; padding: 4px 7px; }
+.sidebar-empty { min-height: 112px; font-size: 12px; }
+.empty-orbit { font-size: 29px; }
+.sidebar-profile { padding-top: 17px; gap: 12px; }
+.sidebar-avatar { width: 42px; height: 42px; flex-basis: 42px; font-size: 16px; }
+.sidebar-profile-info strong { font-size: 13px; }
+.sidebar-profile-info span { font-size: 11px; }
+.sidebar-profile-menu { width: 37px; height: 37px; font-size: 19px; }
+@media (max-width: 600px) {
+  .main-menu { width: min(370px, 91vw); padding-left: 17px; padding-right: 17px; }
+}
