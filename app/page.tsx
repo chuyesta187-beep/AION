@@ -248,20 +248,20 @@ export default function Home() {
                 </a>
                 <button className="sidebar-close" type="button" aria-label="Cerrar menú" onClick={() => setMainMenuOpen(false)}>×</button>
               </div>
-              <button className="sidebar-new-chat" type="button" onClick={() => { setMessages([]); setInput(""); setAttachments([]); setMainMenuOpen(false); }}><span>＋</span> Nuevo chat</button>
-              <div className="sidebar-search"><span>⌕</span><input aria-label="Buscar chats" placeholder="Buscar" onChange={(event) => { const q = event.target.value.toLowerCase(); document.querySelectorAll(".sidebar-history-item").forEach((item) => { (item as HTMLElement).hidden = !item.textContent?.toLowerCase().includes(q); }); }} /></div>
+              <button className="sidebar-new-chat" type="button" onClick={() => { setMessages([]); setInput(""); setAttachments([]); setMainMenuOpen(false); }}><span className="aion-glyph glyph-new" aria-hidden="true"><i>✦</i><b>＋</b></span><span>Nuevo chat</span><b>↵</b></button>
+              <div className="sidebar-search"><span className="aion-glyph glyph-search" aria-hidden="true"><i>◉</i><b>⌁</b></span><input aria-label="Buscar chats" placeholder="Buscar en AION" onChange={(event) => { const q = event.target.value.toLowerCase(); document.querySelectorAll(".sidebar-history-item").forEach((item) => { (item as HTMLElement).hidden = !item.textContent?.toLowerCase().includes(q); }); }} /></div>
               <div className="sidebar-scroll">
                 <section className="sidebar-section">
                   <div className="sidebar-heading"><span>ESPACIO AION</span><i /></div>
-                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}>✧ <span>AION</span><em>IA</em></button>
-                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}>⌕ <span>Buscar</span></button>
-                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}>▧ <span>Imágenes</span></button>
-                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}>▤ <span>Biblioteca</span></button>
-                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}>▦ <span>Proyectos</span></button>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="aion-glyph glyph-core" aria-hidden="true"><i>✧</i><b>◈</b></span><span>AION</span><em>IA</em></button>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="aion-glyph glyph-orbit" aria-hidden="true"><i>◌</i><b>✦</b></span><span>Explorar</span></button>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="aion-glyph glyph-image" aria-hidden="true"><i>▱</i><b>✧</b></span><span>Imágenes</span></button>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="aion-glyph glyph-library" aria-hidden="true"><i>▥</i><b>·</b></span><span>Biblioteca</span></button>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="aion-glyph glyph-project" aria-hidden="true"><i>⬡</i><b>✦</b></span><span>Proyectos</span></button>
                 </section>
                 <section className="sidebar-section sidebar-chats">
                   <div className="sidebar-heading"><span>RECIENTES</span><i /></div>
-                  {messages.length > 0 ? <button className="sidebar-history-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="history-dot" />{messages.find((message) => message.role === "user")?.content.slice(0, 34) || "Conversación actual"}</button> : <div className="sidebar-empty">Tus conversaciones aparecerán aquí.</div>}
+                  {messages.length > 0 ? <button className="sidebar-history-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="history-dot" />{messages.find((message) => message.role === "user")?.content.slice(0, 34) || "Conversación actual"}</button> : <div className="sidebar-empty"><span className="empty-orbit" aria-hidden="true">⦿✧</span><span>Tus conversaciones aparecerán aquí.</span></div>}
                 </section>
               </div>
               <div className="sidebar-profile">
