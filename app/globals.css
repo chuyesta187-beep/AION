@@ -37,9 +37,28 @@ button, textarea { font: inherit; }
 @keyframes pulse { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
 .composer { width: calc(100% - 36px); max-width: 760px; margin: 0 auto; display: flex; align-items: flex-end; gap: 10px; padding: 12px 13px; border: 1px solid #393939; border-radius: 21px; background: #111; }
 .composer:focus-within { border-color: #777; }
-.composer-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; }\n.composer textarea { width: 100%; flex: 1; resize: none; max-height: 160px; min-height: 27px; border: 0; outline: 0; background: transparent; color: #fff; padding: 3px 0; line-height: 1.55; font-size: 17px; letter-spacing: -.15px; }
+.composer-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; }
+.composer textarea { width: 100%; flex: 1; resize: none; max-height: 160px; min-height: 27px; border: 0; outline: 0; background: transparent; color: #fff; padding: 3px 0; line-height: 1.55; font-size: 17px; letter-spacing: -.15px; }
 .composer textarea::placeholder { color: #777; }
-.composer button { display: grid; place-items: center; border: 0; cursor: pointer; }\n.composer .send-button { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 12px; background: #fff; color: #000; transition: transform .18s ease, background .18s ease; }\n.composer .attach-button { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%; background: transparent; color: #ddd; }\n.composer .attach-button:hover:not(:disabled) { background: #252525; color: #fff; }\n.composer .attach-button:disabled { opacity: .35; cursor: not-allowed; }\n.composer .attach-button svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }\n.composer .send-button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }\n.file-input { display: none; }\n.attachment-list { display: flex; flex-wrap: wrap; gap: 7px; }\n.attachment-chip { max-width: 210px; min-width: 0; display: flex; align-items: center; gap: 7px; padding: 6px 8px; border: 1px solid #343434; border-radius: 10px; background: #1b1b1b; color: #ddd; font-size: 12px; }\n.attachment-file-icon { flex: 0 0 auto; color: #999; font-size: 9px; font-weight: 700; letter-spacing: .4px; }\n.attachment-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.composer .remove-attachment { width: 19px; height: 19px; flex: 0 0 19px; border-radius: 50%; background: transparent; color: #aaa; font-size: 17px; line-height: 1; }\n.composer .remove-attachment:hover { background: #333; color: #fff; }\n.user-message-content { min-width: 0; }\n.user-message-content p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.75; font-size: 17px; letter-spacing: -.2px; }\n.sent-attachments { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }\n.sent-attachment { display: inline-flex; align-items: center; gap: 6px; max-width: 230px; padding: 6px 9px; border: 1px solid #3b3b3b; border-radius: 9px; color: #ccc; font-size: 12px; overflow-wrap: anywhere; }\n.file-symbol { color: #aaa; }
+.composer button { display: grid; place-items: center; border: 0; cursor: pointer; }
+.composer .send-button { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 12px; background: #fff; color: #000; transition: transform .18s ease, background .18s ease; }
+.composer .attach-button { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%; background: transparent; color: #ddd; }
+.composer .attach-button:hover:not(:disabled) { background: #252525; color: #fff; }
+.composer .attach-button:disabled { opacity: .35; cursor: not-allowed; }
+.composer .attach-button svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.composer .send-button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.file-input { display: none; }
+.attachment-list { display: flex; flex-wrap: wrap; gap: 7px; }
+.attachment-chip { max-width: 210px; min-width: 0; display: flex; align-items: center; gap: 7px; padding: 6px 8px; border: 1px solid #343434; border-radius: 10px; background: #1b1b1b; color: #ddd; font-size: 12px; }
+.attachment-file-icon { flex: 0 0 auto; color: #999; font-size: 9px; font-weight: 700; letter-spacing: .4px; }
+.attachment-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.composer .remove-attachment { width: 19px; height: 19px; flex: 0 0 19px; border-radius: 50%; background: transparent; color: #aaa; font-size: 17px; line-height: 1; }
+.composer .remove-attachment:hover { background: #333; color: #fff; }
+.user-message-content { min-width: 0; }
+.user-message-content p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.75; font-size: 17px; letter-spacing: -.2px; }
+.sent-attachments { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.sent-attachment { display: inline-flex; align-items: center; gap: 6px; max-width: 230px; padding: 6px 9px; border: 1px solid #3b3b3b; border-radius: 9px; color: #ccc; font-size: 12px; overflow-wrap: anywhere; }
+.file-symbol { color: #aaa; }
 .composer button:hover:not(:disabled) { transform: translateY(-2px); background: #e8e8e8; }
 .composer button:disabled { opacity: .35; cursor: not-allowed; }
 .composer button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -55,3 +74,10 @@ button, textarea { font: inherit; }
   .message-mark { width: 24px; height: 24px; flex-basis: 24px; }
   .composer textarea { font-size: 16px; }
 }
+
+.attach-menu-wrap { position: relative; flex: 0 0 38px; }
+.attach-menu { position: absolute; z-index: 20; left: 0; bottom: calc(100% + 13px); width: 220px; padding: 8px; border: 1px solid #3a3a3a; border-radius: 18px; background: #242424; box-shadow: 0 14px 40px rgba(0,0,0,.55); }
+.attach-menu button { width: 100%; display: flex; align-items: center; gap: 13px; padding: 10px 9px; border-radius: 12px; background: transparent; color: #f5f5f5; text-align: left; font-size: 15px; }
+.attach-menu button:hover { background: #383838; }
+.attach-menu-icon { width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center; border-radius: 50%; background: #3a3a3a; }
+.attach-menu-icon svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
