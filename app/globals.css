@@ -547,3 +547,23 @@ button, textarea { font: inherit; }
   border-color:#666; box-shadow:0 0 16px rgba(255,255,255,.08),inset 0 0 12px rgba(255,255,255,.06);
 }
 .empty-orbit { letter-spacing:-7px; padding-right:7px; text-shadow:0 0 18px rgba(255,255,255,.22); }
+
+
+/* Emojis AION originales en blanco y negro, dibujados como pequeñas caritas/objetos. */
+.aion-emoji {
+  display:block;
+  width:34px;
+  height:34px;
+  flex:0 0 34px;
+  overflow:visible;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));
+  transition:transform .18s ease,filter .18s ease;
+}
+.sidebar-new-chat .aion-emoji { width:31px; height:31px; flex-basis:31px; }
+.sidebar-search .aion-emoji { width:27px; height:27px; flex-basis:27px; }
+.sidebar-item:hover .aion-emoji,
+.sidebar-new-chat:hover .aion-emoji {
+  transform:translateY(-2px) rotate(-4deg) scale(1.08);
+  filter:drop-shadow(0 3px 5px rgba(255,255,255,.18));
+}
+.sidebar-empty .aion-emoji { width:38px; height:38px; flex-basis:38px; }
