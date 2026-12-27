@@ -26,6 +26,7 @@ export default function Home() {
   const filesInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    if (!supabase) return;
     let alive = true;
     supabase.auth.getUser().then(({ data }) => {
       if (alive) setUserEmail(data.user?.email ?? null);
@@ -39,6 +40,11 @@ export default function Home() {
   async function signInWithGoogle() {
     setAuthLoading(true);
     setAuthError("");
+    if (!supabase) {
+      setAuthError("Falta configurar Supabase en el proyecto. Añade la URL y la clave pública en Vercel.");
+      setAuthLoading(false);
+      return;
+    }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback` },
@@ -47,6 +53,7 @@ export default function Home() {
   }
 
   async function signOut() {
+    if (!supabase) return;
     await supabase.auth.signOut();
     setMainMenuOpen(false);
     setMessages([]);
