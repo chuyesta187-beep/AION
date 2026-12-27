@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+        model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
         messages: [
           { role: "system", content: "Eres AION, un asistente de inteligencia artificial útil, claro y amable. Responde en el idioma del usuario, preferiblemente español. No afirmes ser ChatGPT ni representar a OpenAI." },
           ...safeMessages,
