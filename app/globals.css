@@ -96,3 +96,16 @@ button, textarea { font: inherit; }
   .sent-image { max-width: 100%; max-height: 300px; }
   .attachment-thumb { width: 48px; height: 48px; flex-basis: 48px; }
 }
+
+/* Menú principal: la marca vive dentro del menú desplegable. */
+.topbar { position: relative; }
+.main-menu-button { width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border: 1px solid #292929; border-radius: 12px; background: #101010; color: #eee; cursor: pointer; }
+.main-menu-button:hover { background: #1b1b1b; }
+.main-menu-button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.menu-backdrop { position: fixed; inset: 68px 0 0; z-index: 29; border: 0; background: rgba(0,0,0,.42); }
+.main-menu { position: absolute; z-index: 30; top: 58px; left: 18px; width: min(280px, calc(100vw - 36px)); padding: 18px; border: 1px solid #303030; border-radius: 16px; background: #111; box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+.menu-brand { width: 100%; padding: 7px 5px; }
+@media (max-width: 600px) {
+  .menu-backdrop { top: 60px; }
+  .main-menu { top: 52px; left: 12px; }
+}
