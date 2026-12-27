@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
 type Attachment = { id: string; file: File; previewUrl?: string };
-type MessageAttachment = { name: string; type: string; previewUrl?: string };
+type MessageAttachment = { name: string; type: string; previewUrl?: string; dataUrl?: string };
 type Message = { role: "user" | "assistant"; content: string; attachments?: MessageAttachment[] };
 
 export default function Home() {
@@ -41,17 +41,43 @@ export default function Home() {
     setAttachMenuOpen(false);
   }
 
+  async function imageToDataUrl(file: File): Promise<string> {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("No se pudo preparar la imagen.");
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    return canvas.toDataURL("image/jpeg", 0.78);
+  }
+
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = input.trim();
     if ((!text && attachments.length === 0) || loading) return;
 
+    const imageFiles = attachments.filter(({ file }) => file.type.startsWith("image/"));
+    if (imageFiles.length > 3) {
+      setMessages((current) => [...current, { role: "assistant", content: "Puedes enviar hasta 3 imágenes por mensaje." }]);
+      return;
+    }
+
     const messageText = text;
-    const messageAttachments: MessageAttachment[] = attachments.map(({ file, previewUrl }) => ({
-      name: file.name,
-      type: file.type,
-      previewUrl,
-    }));
+    let messageAttachments: MessageAttachment[];
+    try {
+      messageAttachments = await Promise.all(attachments.map(async ({ file, previewUrl }) => ({
+        name: file.name,
+        type: file.type,
+        previewUrl,
+        dataUrl: file.type.startsWith("image/") ? await imageToDataUrl(file) : undefined,
+      })));
+    } catch {
+      setMessages((current) => [...current, { role: "assistant", content: "No pude preparar una de las imágenes. Intenta seleccionarla de nuevo." }]);
+      return;
+    }
     const next: Message[] = [...messages, {
       role: "user",
       content: messageText,
@@ -66,7 +92,20 @@ export default function Home() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.map(({ role, content }) => ({ role, content })) }),
+        body: JSON.stringify({
+          messages: next.map(({ role, content, attachments: files }) => ({
+            role,
+            content: role === "user" && files?.some((file) => file.dataUrl)
+              ? [
+                  { type: "text", text: content || "Analiza la imagen adjunta." },
+                  ...files.filter((file) => file.dataUrl).map((file) => ({
+                    type: "image_url",
+                    image_url: { url: file.dataUrl },
+                  })),
+                ]
+              : content,
+          })),
+        }),
       });
 
       let data: { reply?: unknown; error?: unknown } = {};
