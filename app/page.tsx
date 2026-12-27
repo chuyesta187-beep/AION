@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -83,7 +84,13 @@ export default function Home() {
             {messages.map((message, index) => (
               <article className={`message ${message.role}`} key={index}>
                 {message.role === "assistant" && <img src="/aion-logo.svg" alt="" className="message-mark" />}
-                <p>{message.content}</p>
+                {message.role === "assistant" ? (
+                  <div className="message-content">
+                    <ReactMarkdown>{message.content}</ReactMarkdown>
+                  </div>
+                ) : (
+                  <p>{message.content}</p>
+                )}
               </article>
             ))}
             {loading && <div className="typing"><span /><span /><span /></div>}
