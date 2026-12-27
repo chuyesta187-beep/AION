@@ -10,16 +10,64 @@ type Message = { role: "user" | "assistant"; content: string; attachments?: Mess
 
 
 function AionEmoji({ kind }: { kind: "new" | "search" | "core" | "orbit" | "image" | "library" | "project" | "history" }) {
-  const common = { viewBox: "0 0 40 40", className: "aion-emoji", "aria-hidden": true as const };
+  const common = { viewBox: "0 0 48 48", className: "aion-emoji", "aria-hidden": true as const };
+  const face = (children: React.ReactNode) => (
+    <svg {...common}>
+      {children}
+    </svg>
+  );
   switch (kind) {
-    case "new": return <svg {...common}><path d="M8 9Q8 5 13 5H27Q32 5 32 10V25Q32 30 27 30H19L11 36V29Q7 27 7 22Z" fill="white" stroke="white" strokeWidth="1.5" strokeLinejoin="round"/><path d="M20 11V24M13.5 17.5H26.5" stroke="#080808" strokeWidth="3" strokeLinecap="round"/><circle cx="29" cy="8" r="4" fill="white" stroke="#080808" strokeWidth="1.5"/></svg>;
-    case "search": return <svg {...common}><circle cx="17" cy="17" r="10" fill="white" stroke="white" strokeWidth="2"/><circle cx="17" cy="17" r="5.5" fill="#090909"/><path d="M24.5 24.5 34 34" stroke="white" strokeWidth="5" strokeLinecap="round"/><path d="M24.5 24.5 34 34" stroke="#090909" strokeWidth="1.5" strokeLinecap="round"/></svg>;
-    case "core": return <svg {...common}><path d="M20 3 34 11V28L20 37 6 28V11Z" fill="white" stroke="white" strokeWidth="1.5" strokeLinejoin="round"/><path d="M20 9 28 14V25L20 31 12 25V14Z" fill="#090909"/><circle cx="20" cy="20" r="4" fill="white"/><path d="M20 0V6M36 20H31M9 31 13 27" stroke="white" strokeWidth="2" strokeLinecap="round"/></svg>;
-    case "orbit": return <svg {...common}><circle cx="20" cy="20" r="6" fill="white"/><ellipse cx="20" cy="20" rx="17" ry="8" fill="none" stroke="white" strokeWidth="3" transform="rotate(-32 20 20)"/><circle cx="32" cy="10" r="4" fill="white" stroke="#090909" strokeWidth="1.5"/><circle cx="9" cy="29" r="2.5" fill="white"/></svg>;
-    case "image": return <svg {...common}><rect x="4" y="6" width="32" height="27" rx="5" fill="white"/><circle cx="13" cy="14" r="3" fill="#090909"/><path d="m7 29 9-9 6 6 5-7 7 10Z" fill="#090909"/><path d="M9 36H31" stroke="white" strokeWidth="2.5" strokeLinecap="round"/></svg>;
-    case "library": return <svg {...common}><path d="M7 8Q7 5 10 5H29Q33 5 33 9V33H11Q7 33 7 29Z" fill="white"/><path d="M12 11H28M12 17H28M12 23H24" stroke="#090909" strokeWidth="2.5" strokeLinecap="round"/><path d="M7 29Q7 25 12 25H33" fill="none" stroke="#090909" strokeWidth="2"/></svg>;
-    case "project": return <svg {...common}><path d="M20 4 35 13V28L20 36 5 28V13Z" fill="white"/><path d="m20 11 8 5v9l-8 5-8-5v-9Z" fill="#090909"/><circle cx="20" cy="20" r="3" fill="white"/><path d="M5 13 20 22 35 13" fill="none" stroke="#090909" strokeWidth="2"/></svg>;
-    case "history": return <svg {...common}><path d="M20 4a16 16 0 1 1-14 8" fill="none" stroke="white" strokeWidth="3.5" strokeLinecap="round"/><path d="M5 5v9h9" fill="none" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M20 10v10l7 4" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/><circle cx="20" cy="20" r="2" fill="white"/></svg>;
+    case "new": return face(<>
+      <path d="M24 5C12 5 5 13 5 24s7 19 19 19 19-8 19-19S36 5 24 5Z" fill="white" stroke="white" strokeWidth="2"/>
+      <path d="M14 21q2-4 5 0M29 21q2-4 5 0" fill="none" stroke="#090909" strokeWidth="2.8" strokeLinecap="round"/>
+      <path d="M17 29q7 9 14 0" fill="none" stroke="#090909" strokeWidth="3" strokeLinecap="round"/>
+      <path d="m36 8 1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5Z" fill="white"/>
+    </>);
+    case "search": return face(<>
+      <path d="M24 5C13 5 6 13 6 24s7 19 18 19c4 0 8-1 11-4l6 5 3-4-7-6c3-8-1-29-13-29Z" fill="white" stroke="white" strokeWidth="2"/>
+      <ellipse cx="17" cy="21" rx="2.5" ry="4" fill="#090909"/><ellipse cx="29" cy="21" rx="2.5" ry="4" fill="#090909"/>
+      <path d="M19 31q5 4 10-1" fill="none" stroke="#090909" strokeWidth="2.8" strokeLinecap="round"/>
+      <circle cx="34" cy="13" r="4" fill="#090909"/><circle cx="35" cy="12" r="1.2" fill="white"/>
+    </>);
+    case "core": return face(<>
+      <path d="M24 4c-3 5-11 5-15 12-5 9 0 23 15 27 15-4 20-18 15-27-4-7-12-7-15-12Z" fill="white" stroke="white" strokeWidth="2"/>
+      <path d="M14 23q3-5 7 0M27 23q4-5 7 0" fill="none" stroke="#090909" strokeWidth="3" strokeLinecap="round"/>
+      <ellipse cx="24" cy="31" rx="5" ry="3.5" fill="#090909"/>
+      <circle cx="18" cy="28" r="2" fill="#090909"/><circle cx="30" cy="28" r="2" fill="#090909"/>
+      <path d="M8 13 5 9M40 13l3-4" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
+    </>);
+    case "orbit": return face(<>
+      <path d="M24 7c-9 0-16 7-16 17s7 17 16 17 16-7 16-17S33 7 24 7Z" fill="white" stroke="white" strokeWidth="2"/>
+      <path d="M14 22q3-5 7 0M27 22q4-5 7 0" fill="none" stroke="#090909" strokeWidth="2.8" strokeLinecap="round"/>
+      <path d="M18 31q6 6 12 0" fill="none" stroke="#090909" strokeWidth="3" strokeLinecap="round"/>
+      <path d="M24 7V3m-4 2q4-5 8 0" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
+      <circle cx="24" cy="3" r="2" fill="white"/>
+    </>);
+    case "image": return face(<>
+      <path d="M24 5c-11 0-18 8-18 19 0 10 7 18 18 18s18-8 18-18C42 13 35 5 24 5Z" fill="white" stroke="white" strokeWidth="2"/>
+      <path d="M14 21q3-6 7 0M27 21q4-6 7 0" fill="none" stroke="#090909" strokeWidth="2.8" strokeLinecap="round"/>
+      <path d="M17 29q7 11 14 0" fill="none" stroke="#090909" strokeWidth="3" strokeLinecap="round"/>
+      <path d="m9 10 2-4 2 4 4 2-4 2-2 4-2-4-4-2Z" fill="white"/>
+    </>);
+    case "library": return face(<>
+      <path d="M24 6C13 6 6 13 6 24s7 18 18 18 18-7 18-18S35 6 24 6Z" fill="white" stroke="white" strokeWidth="2"/>
+      <path d="M12 20q4-5 8 0M28 20q4-5 8 0" fill="none" stroke="#090909" strokeWidth="2.5" strokeLinecap="round"/>
+      <circle cx="17" cy="24" r="5" fill="none" stroke="#090909" strokeWidth="1.8"/><circle cx="31" cy="24" r="5" fill="none" stroke="#090909" strokeWidth="1.8"/>
+      <path d="M22 24h4M19 33q5 3 10 0" fill="none" stroke="#090909" strokeWidth="2.5" strokeLinecap="round"/>
+    </>);
+    case "project": return face(<>
+      <path d="M24 5c-7 0-13 4-16 11l-3 3 4 4c-1 12 5 19 15 19s16-7 15-19l4-4-3-3C37 9 31 5 24 5Z" fill="white" stroke="white" strokeWidth="2"/>
+      <path d="M14 22q3-4 7 0M27 22q4-4 7 0" fill="none" stroke="#090909" strokeWidth="2.8" strokeLinecap="round"/>
+      <path d="M18 31h12l-6 5Z" fill="#090909"/>
+      <path d="m7 18-4-4m38 4 4-4" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
+    </>);
+    case "history": return face(<>
+      <path d="M24 5C13 5 6 13 6 24s7 19 18 19 18-8 18-19S35 5 24 5Z" fill="white" stroke="white" strokeWidth="2"/>
+      <path d="M13 22q3-4 7 0M28 22q3-4 7 0" fill="none" stroke="#090909" strokeWidth="2.7" strokeLinecap="round"/>
+      <path d="M17 31q7 5 14 0" fill="none" stroke="#090909" strokeWidth="2.7" strokeLinecap="round"/>
+      <path d="M24 2v4m-3-2h6" stroke="white" strokeWidth="2" strokeLinecap="round"/>
+      <path d="M9 9 6 6m33 3 3-3" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
+    </>);
   }
 }
 
