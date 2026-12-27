@@ -38,7 +38,7 @@ export default function Home() {
       } catch {
         // The intro can still finish if browser storage is unavailable.
       }
-    }, 3600);
+    }, 6500);
 
     return () => window.clearTimeout(timer);
   }, []);
