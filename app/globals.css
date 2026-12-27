@@ -194,3 +194,119 @@ button, textarea { font: inherit; }
     animation-delay: 0ms !important;
   }
 }
+
+
+/* Edición navideña de la cinemática AION. */
+.intro-screen {
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(24, 34, 43, .34) 0%, rgba(0,0,0,0) 48%),
+    #000;
+  animation-duration: 1s;
+  animation-delay: 5.35s;
+}
+.intro-content { gap: 30px; }
+.intro-logo {
+  width: clamp(170px, 39vw, 238px);
+  filter: drop-shadow(0 0 24px rgba(220,235,255,.13));
+  animation: intro-logo-in 1.45s cubic-bezier(.16,.8,.22,1) .18s forwards;
+}
+.intro-word {
+  gap: .16em;
+  font-size: clamp(38px, 10vw, 58px);
+  font-weight: 600;
+  letter-spacing: .38em;
+  padding-left: .38em;
+  text-shadow: 0 0 26px rgba(255,255,255,.16);
+}
+.intro-word span {
+  transform: translateY(24px) scale(.88);
+  filter: blur(5px);
+  animation: intro-letter-in .8s cubic-bezier(.16,.8,.22,1) forwards;
+}
+@keyframes intro-logo-in {
+  0% { opacity: 0; transform: scale(.62) rotate(-5deg); filter: blur(13px) drop-shadow(0 0 0 transparent); }
+  60% { opacity: 1; transform: scale(1.06) rotate(1deg); filter: blur(0) drop-shadow(0 0 30px rgba(230,240,255,.2)); }
+  100% { opacity: 1; transform: scale(1) rotate(0); filter: blur(0) drop-shadow(0 0 24px rgba(220,235,255,.13)); }
+}
+@keyframes intro-letter-in {
+  0% { opacity: 0; transform: translateY(24px) scale(.88); filter: blur(5px); }
+  70% { opacity: 1; transform: translateY(-3px) scale(1.04); filter: blur(0); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+.holiday-corner {
+  position: absolute;
+  z-index: 0;
+  width: clamp(105px, 24vw, 220px);
+  height: clamp(105px, 24vw, 220px);
+  color: rgba(238,246,255,.7);
+  opacity: 0;
+  pointer-events: none;
+  animation: holiday-corner-in 1.2s ease .55s forwards;
+}
+.holiday-corner::before,
+.holiday-corner::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  inset: 0;
+}
+.holiday-corner::before {
+  background:
+    radial-gradient(circle at 18% 20%, rgba(194,35,48,.95) 0 4px, transparent 5px),
+    radial-gradient(circle at 35% 10%, rgba(225,190,112,.9) 0 3px, transparent 4px),
+    radial-gradient(circle at 10% 43%, rgba(194,35,48,.9) 0 3px, transparent 4px),
+    radial-gradient(circle at 43% 34%, rgba(225,190,112,.8) 0 3px, transparent 4px);
+}
+.holiday-corner::after {
+  width: 72%;
+  height: 72%;
+  border: 1px solid rgba(225,235,246,.12);
+  transform: rotate(35deg);
+  border-radius: 48% 12% 48% 12%;
+}
+.holiday-corner span,
+.holiday-corner b {
+  position: absolute;
+  font-weight: 400;
+  text-shadow: 0 0 18px rgba(220,235,255,.35);
+}
+.holiday-corner span { font-size: clamp(27px, 6vw, 48px); }
+.holiday-corner b { font-size: clamp(18px, 4vw, 30px); color: rgba(218,190,128,.85); }
+.holiday-corner i {
+  position: absolute;
+  width: 62%;
+  height: 62%;
+  border-top: 2px solid rgba(41,105,76,.62);
+  border-radius: 50%;
+  transform: rotate(42deg);
+}
+.holiday-top-left { top: -35px; left: -28px; transform: rotate(10deg); }
+.holiday-top-left span { top: 38%; left: 35%; }
+.holiday-top-left b { top: 12%; left: 58%; }
+.holiday-top-left i { top: 5%; left: 4%; }
+.holiday-top-right { top: -35px; right: -28px; transform: rotate(-20deg); }
+.holiday-top-right span { top: 38%; right: 35%; }
+.holiday-top-right b { top: 13%; right: 58%; }
+.holiday-top-right i { top: 5%; right: 4%; }
+.holiday-bottom-left { bottom: -35px; left: -28px; transform: rotate(-18deg); }
+.holiday-bottom-left span { bottom: 35%; left: 35%; }
+.holiday-bottom-left b { bottom: 12%; left: 58%; }
+.holiday-bottom-left i { bottom: 5%; left: 4%; }
+.holiday-bottom-right { bottom: -35px; right: -28px; transform: rotate(18deg); }
+.holiday-bottom-right span { bottom: 35%; right: 35%; }
+.holiday-bottom-right b { bottom: 12%; right: 58%; }
+.holiday-bottom-right i { bottom: 5%; right: 4%; }
+@keyframes holiday-corner-in {
+  from { opacity: 0; filter: blur(9px); }
+  to { opacity: .82; filter: blur(0); }
+}
+@media (max-width: 600px) {
+  .intro-content { gap: 24px; }
+  .intro-logo { width: clamp(150px, 44vw, 190px); }
+  .holiday-corner { width: 118px; height: 118px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .holiday-corner { animation-duration: .01ms !important; animation-delay: 0ms !important; }
+}
