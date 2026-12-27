@@ -138,7 +138,7 @@ export default function Home() {
     <main className="app-shell">
       <header className="topbar">
         <button className="main-menu-button" type="button" aria-label="Abrir menú" aria-expanded={mainMenuOpen} onClick={() => setMainMenuOpen((open) => !open)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          <span className="hamburger-lines" aria-hidden="true"><i /><i /><i /></span>
         </button>
         {mainMenuOpen && (
           <>
