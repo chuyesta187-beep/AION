@@ -46,9 +46,12 @@ export default function Home() {
     const text = input.trim();
     if ((!text && attachments.length === 0) || loading) return;
 
-    const attachmentNames = attachments.map(({ file }) => file.name);
-    const messageText = [text, attachmentNames.length ? `Archivos adjuntos: ${attachmentNames.join(", ")}` : ""]
-      .filter(Boolean).join("\\n\\n");
+    const messageText = text;
+    const messageAttachments: MessageAttachment[] = attachments.map(({ file, previewUrl }) => ({
+      name: file.name,
+      type: file.type,
+      previewUrl,
+    }));
     const next: Message[] = [...messages, {
       role: "user",
       content: messageText,
