@@ -229,10 +229,33 @@ export default function Home() {
           <>
             <button className="menu-backdrop" type="button" aria-label="Cerrar menú" onClick={() => setMainMenuOpen(false)} />
             <nav className="main-menu" aria-label="Menú principal">
-              <a className="brand menu-brand" href="/" aria-label="AION inicio" onClick={() => setMainMenuOpen(false)}>
-                <img src="/aion-logo.svg" alt="" className="brand-mark" />
-                <span>AION</span>
-              </a>
+              <div className="sidebar-top">
+                <a className="brand menu-brand" href="/" aria-label="AION inicio" onClick={() => setMainMenuOpen(false)}>
+                  <img src="/aion-logo.svg" alt="" className="brand-mark" /><span>AION</span>
+                </a>
+                <button className="sidebar-close" type="button" aria-label="Cerrar menú" onClick={() => setMainMenuOpen(false)}>×</button>
+              </div>
+              <button className="sidebar-new-chat" type="button" onClick={() => { setMessages([]); setInput(""); setAttachments([]); setMainMenuOpen(false); }}><span>＋</span> Nuevo chat</button>
+              <div className="sidebar-search"><span>⌕</span><input aria-label="Buscar chats" placeholder="Buscar" onChange={(event) => { const q = event.target.value.toLowerCase(); document.querySelectorAll(".sidebar-history-item").forEach((item) => { (item as HTMLElement).hidden = !item.textContent?.toLowerCase().includes(q); }); }} /></div>
+              <div className="sidebar-scroll">
+                <section className="sidebar-section">
+                  <div className="sidebar-heading">Herramientas</div>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}>✧ <span>AION</span></button>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}>⌕ <span>Buscar</span></button>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}>▧ <span>Imágenes</span></button>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}>▤ <span>Biblioteca</span></button>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}>▦ <span>Proyectos</span></button>
+                </section>
+                <section className="sidebar-section">
+                  <div className="sidebar-heading">Chats</div>
+                  {messages.length > 0 ? <button className="sidebar-history-item" type="button" onClick={() => setMainMenuOpen(false)}>{messages.find((message) => message.role === "user")?.content.slice(0, 34) || "Conversación actual"}</button> : <div className="sidebar-empty">Tus conversaciones aparecerán aquí.</div>}
+                </section>
+              </div>
+              <div className="sidebar-profile">
+                <div className="sidebar-avatar">{(userEmail?.[0] || "A").toUpperCase()}</div>
+                <div className="sidebar-profile-info"><strong>{userEmail || "Cuenta AION"}</strong><span>Cuenta personal</span></div>
+                <button className="sidebar-profile-menu" type="button" aria-label="Cerrar sesión" onClick={signOut}>⋯</button>
+              </div>
             </nav>
           </>
         )}
