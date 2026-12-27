@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1228 1228">
-  <rect width="1228" height="1228" fill="#000"/>
-  <g fill="#fff">
-    <path d="M608 331 691 492 375 918Z"/>
-    <path d="M701 521 874 918 609 646Z"/>
-    <path d="M422 895 523 759 709 759Z"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#000"/>
+  <path d="M88 205 115 92Q120 72 137 87L207 145Q256 126 305 145L375 87Q392 72 397 92L424 205Q448 236 448 281Q448 394 256 421Q64 394 64 281Q64 236 88 205Z" fill="#f7f7f7"/>
+  <path d="M105 215 130 112 205 174Q256 154 307 174L382 112 407 215Q429 239 429 280Q429 373 256 399Q83 373 83 280Q83 239 105 215Z" fill="#080808"/>
+  <path d="M143 274Q162 236 185 274M327 274Q350 236 369 274" fill="none" stroke="#fff" stroke-width="19" stroke-linecap="round"/>
+  <path d="M235 310Q256 328 277 310Q277 348 256 348Q235 348 235 310Z" fill="#fff"/>
+  <path d="M242 315Q256 326 270 315" fill="none" stroke="#cfcfcf" stroke-width="5" stroke-linecap="round"/>
+  <path d="M99 235Q118 210 145 203M413 235Q394 210 367 203" fill="none" stroke="#bdbdbd" stroke-width="5" stroke-linecap="round" opacity=".75"/>
 </svg>
