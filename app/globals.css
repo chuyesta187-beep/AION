@@ -520,3 +520,30 @@ button, textarea { font: inherit; }
 @media (max-width: 600px) {
   .main-menu { width: min(370px, 91vw); padding-left: 17px; padding-right: 17px; }
 }
+
+
+/* Emblemas originales AION: glifos dobles, geométricos y luminosos. */
+.aion-glyph { position:relative; overflow:hidden; isolation:isolate; }
+.aion-glyph::before {
+  content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit;
+  background:radial-gradient(circle at 25% 18%,rgba(255,255,255,.15),transparent 58%);
+}
+.aion-glyph i,.aion-glyph b { position:absolute; display:block; font-style:normal; font-weight:500; line-height:1; }
+.glyph-new i { font-size:19px; transform:translate(-3px,-2px); }
+.glyph-new b { right:3px; bottom:2px; font-size:11px; color:#aaa; }
+.glyph-search i { font-size:17px; transform:translate(-2px,-2px); }
+.glyph-search b { right:2px; bottom:2px; font-size:11px; color:#aaa; }
+.glyph-core i { font-size:18px; transform:translate(-3px,-3px); }
+.glyph-core b { right:2px; bottom:2px; font-size:12px; color:#aaa; }
+.glyph-orbit i { font-size:20px; transform:translate(-2px,-2px); }
+.glyph-orbit b { right:2px; bottom:2px; font-size:9px; color:#ddd; }
+.glyph-image i { font-size:19px; transform:translate(-2px,-2px) rotate(-12deg); }
+.glyph-image b { right:2px; bottom:2px; font-size:11px; color:#ddd; }
+.glyph-library i { font-size:18px; transform:translate(-2px,-2px); }
+.glyph-library b { right:4px; bottom:2px; font-size:12px; color:#aaa; }
+.glyph-project i { font-size:19px; transform:translate(-2px,-2px); }
+.glyph-project b { right:2px; bottom:2px; font-size:9px; color:#ddd; }
+.sidebar-item:hover .aion-glyph,.sidebar-new-chat:hover .aion-glyph {
+  border-color:#666; box-shadow:0 0 16px rgba(255,255,255,.08),inset 0 0 12px rgba(255,255,255,.06);
+}
+.empty-orbit { letter-spacing:-7px; padding-right:7px; text-shadow:0 0 18px rgba(255,255,255,.22); }
