@@ -373,3 +373,36 @@ button, textarea { font: inherit; }
 .menu-account { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; padding: 14px 5px 4px; border-top: 1px solid #292929; }
 .menu-account span { color: #aaa; font-size: 12px; overflow-wrap: anywhere; }
 .menu-account button { align-self: flex-start; padding: 9px 12px; border: 1px solid #333; border-radius: 9px; background: #1a1a1a; color: #fff; cursor: pointer; }
+
+
+/* Panel lateral AION inspirado en la navegación de ChatGPT. */
+.main-menu {
+  position: fixed; z-index: 40; top: 0; bottom: 0; left: 0;
+  width: min(320px, 86vw); max-height: 100dvh; display: flex; flex-direction: column;
+  padding: 18px 13px 12px; border: 0; border-right: 1px solid #292929;
+  border-radius: 0 18px 18px 0; background: #101010; box-shadow: 18px 0 55px rgba(0,0,0,.48);
+}
+.menu-backdrop { inset: 0; z-index: 39; background: rgba(0,0,0,.58); }
+.sidebar-top { display:flex; align-items:center; justify-content:space-between; padding: 0 4px 18px; }
+.sidebar-top .menu-brand { width:auto; padding:6px 4px; }
+.sidebar-close { width:36px; height:36px; border:0; border-radius:9px; background:transparent; color:#aaa; font-size:25px; cursor:pointer; }
+.sidebar-close:hover,.sidebar-profile-menu:hover { background:#252525; color:#fff; }
+.sidebar-new-chat { width:100%; min-height:44px; display:flex; align-items:center; gap:11px; padding:0 12px; border:1px solid #333; border-radius:11px; background:#1b1b1b; color:#f5f5f5; font-size:14px; text-align:left; cursor:pointer; }
+.sidebar-new-chat span { font-size:22px; line-height:1; color:#ddd; }
+.sidebar-search { height:42px; display:flex; align-items:center; gap:9px; margin:11px 0 17px; padding:0 11px; border:1px solid #303030; border-radius:10px; color:#999; }
+.sidebar-search input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:#eee; font:inherit; font-size:13px; }
+.sidebar-search input::placeholder { color:#777; }
+.sidebar-scroll { flex:1; min-height:0; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#444 transparent; }
+.sidebar-section { margin:0 0 22px; }
+.sidebar-heading { padding:0 10px 8px; color:#858585; font-size:11px; font-weight:650; letter-spacing:.5px; text-transform:uppercase; }
+.sidebar-item,.sidebar-history-item { width:100%; min-height:39px; display:flex; align-items:center; gap:12px; padding:8px 11px; border:0; border-radius:9px; background:transparent; color:#ddd; text-align:left; font-size:13px; cursor:pointer; }
+.sidebar-item:hover,.sidebar-history-item:hover { background:#242424; color:#fff; }
+.sidebar-item:first-letter { color:#aaa; }
+.sidebar-empty { padding:8px 10px; color:#777; font-size:12px; line-height:1.5; }
+.sidebar-profile { display:flex; align-items:center; gap:10px; padding:12px 3px 3px; border-top:1px solid #292929; }
+.sidebar-avatar { width:34px; height:34px; flex:0 0 34px; display:grid; place-items:center; border-radius:50%; background:#343434; color:#fff; font-size:14px; font-weight:700; }
+.sidebar-profile-info { min-width:0; flex:1; display:flex; flex-direction:column; gap:3px; }
+.sidebar-profile-info strong { overflow:hidden; color:#eee; font-size:12px; font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
+.sidebar-profile-info span { color:#777; font-size:11px; }
+.sidebar-profile-menu { width:32px; height:32px; border:0; border-radius:8px; background:transparent; color:#aaa; font-size:21px; cursor:pointer; }
+@media (max-width:600px) { .main-menu { top:0; bottom:0; left:0; width:min(320px,88vw); padding-top:max(16px,env(safe-area-inset-top)); } }
