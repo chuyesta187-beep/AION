@@ -3,13 +3,16 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
-type Message = { role: "user" | "assistant"; content: string };
+type Attachment = { id: string; file: File };
+type Message = { role: "user" | "assistant"; content: string; attachments?: string[] };
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     try {
@@ -22,21 +25,39 @@ export default function Home() {
     }
   }, [messages, loading]);
 
+  function addFiles(fileList: FileList | null) {
+    if (!fileList) return;
+    const incoming = Array.from(fileList).map((file) => ({
+      id: `${file.name}-${file.size}-${file.lastModified}-${Math.random()}`,
+      file,
+    }));
+    setAttachments((current) => [...current, ...incoming].slice(0, 10));
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = input.trim();
-    if (!text || loading) return;
+    if ((!text && attachments.length === 0) || loading) return;
 
-    const next: Message[] = [...messages, { role: "user", content: text }];
+    const attachmentNames = attachments.map(({ file }) => file.name);
+    const messageText = [text, attachmentNames.length ? `Archivos adjuntos: ${attachmentNames.join(", ")}` : ""]
+      .filter(Boolean).join("\\n\\n");
+    const next: Message[] = [...messages, {
+      role: "user",
+      content: messageText,
+      attachments: attachmentNames,
+    }];
     setMessages(next);
     setInput("");
+    setAttachments([]);
     setLoading(true);
 
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next }),
+        body: JSON.stringify({ messages: next.map(({ role, content }) => ({ role, content })) }),
       });
 
       let data: { reply?: unknown; error?: unknown } = {};
@@ -89,7 +110,18 @@ export default function Home() {
                     <ReactMarkdown>{message.content}</ReactMarkdown>
                   </div>
                 ) : (
-                  <p>{message.content}</p>
+                  <div className="user-message-content">
+                    <p>{message.content}</p>
+                    {message.attachments?.length ? (
+                      <div className="sent-attachments">
+                        {message.attachments.map((name, fileIndex) => (
+                          <span className="sent-attachment" key={fileIndex}>
+                            <span className="file-symbol">↗</span>{name}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
                 )}
               </article>
             ))}
@@ -100,21 +132,63 @@ export default function Home() {
       </section>
 
       <form className="composer" onSubmit={sendMessage}>
-        <textarea
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey) {
-              event.preventDefault();
-              event.currentTarget.form?.requestSubmit();
-            }
-          }}
-          placeholder="Escribe un mensaje..."
-          aria-label="Escribe un mensaje"
-          rows={1}
-          disabled={loading}
+        <input
+          ref={fileInputRef}
+          className="file-input"
+          type="file"
+          multiple
+          accept="image/*,.pdf,.txt,.doc,.docx,.csv,.json,.md"
+          onChange={(event) => addFiles(event.target.files)}
+          aria-label="Adjuntar fotos y archivos"
         />
-        <button type="submit" aria-label="Enviar mensaje" disabled={!input.trim() || loading}>
+        <button
+          className="attach-button"
+          type="button"
+          aria-label="Adjuntar fotos y archivos"
+          title="Adjuntar fotos y archivos"
+          onClick={() => fileInputRef.current?.click()}
+          disabled={loading || attachments.length >= 10}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+        <div className="composer-main">
+          {attachments.length > 0 && (
+            <div className="attachment-list">
+              {attachments.map(({ id, file }) => (
+                <div className="attachment-chip" key={id}>
+                  <span className="attachment-file-icon">FILE</span>
+                  <span className="attachment-name" title={file.name}>{file.name}</span>
+                  <button
+                    type="button"
+                    className="remove-attachment"
+                    aria-label={`Quitar ${file.name}`}
+                    onClick={() => setAttachments((current) => current.filter((item) => item.id !== id))}
+                  >×</button>
+                </div>
+              ))}
+            </div>
+          )}
+          <textarea
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }
+            }}
+            placeholder="Escribe un mensaje..."
+            aria-label="Escribe un mensaje"
+            rows={1}
+            disabled={loading}
+          />
+        </div>
+        <button
+          className="send-button"
+          type="submit"
+          aria-label="Enviar mensaje"
+          disabled={(!input.trim() && attachments.length === 0) || loading}
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
         </button>
       </form>
