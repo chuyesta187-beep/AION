@@ -240,30 +240,30 @@ export default function Home() {
             <nav className="main-menu" aria-label="Menú principal">
               <div className="sidebar-top">
                 <a className="brand menu-brand" href="/" aria-label="AION inicio" onClick={() => setMainMenuOpen(false)}>
-                  <img src="/aion-logo.svg" alt="" className="brand-mark" /><span>AION</span>
+                  <img src="/aion-logo.svg" alt="" className="brand-mark" /><span>AION</span><small>SPACE</small>
                 </a>
                 <button className="sidebar-close" type="button" aria-label="Cerrar menú" onClick={() => setMainMenuOpen(false)}>×</button>
               </div>
-              <button className="sidebar-new-chat" type="button" onClick={() => { setMessages([]); setInput(""); setAttachments([]); setMainMenuOpen(false); }}><span>＋</span> Nuevo chat</button>
-              <div className="sidebar-search"><span>⌕</span><input aria-label="Buscar chats" placeholder="Buscar" onChange={(event) => { const q = event.target.value.toLowerCase(); document.querySelectorAll(".sidebar-history-item").forEach((item) => { (item as HTMLElement).hidden = !item.textContent?.toLowerCase().includes(q); }); }} /></div>
+              <button className="sidebar-new-chat" type="button" onClick={() => { setMessages([]); setInput(""); setAttachments([]); setMainMenuOpen(false); }}><span className="aion-glyph glyph-new" aria-hidden="true">✳</span><span>Nuevo chat</span><b>↵</b></button>
+              <div className="sidebar-search"><span className="aion-glyph glyph-search" aria-hidden="true">⌕</span><input aria-label="Buscar chats" placeholder="Buscar en AION" onChange={(event) => { const q = event.target.value.toLowerCase(); document.querySelectorAll(".sidebar-history-item").forEach((item) => { (item as HTMLElement).hidden = !item.textContent?.toLowerCase().includes(q); }); }} /></div>
               <div className="sidebar-scroll">
                 <section className="sidebar-section">
-                  <div className="sidebar-heading">Herramientas</div>
-                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}>✧ <span>AION</span></button>
-                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}>⌕ <span>Buscar</span></button>
-                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}>▧ <span>Imágenes</span></button>
-                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}>▤ <span>Biblioteca</span></button>
-                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}>▦ <span>Proyectos</span></button>
+                  <div className="sidebar-heading"><span>ESPACIO AION</span><i /></div>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="aion-glyph glyph-core">⟡</span><span>AION</span><em>IA</em></button>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="aion-glyph glyph-orbit">⌕</span><span>Explorar</span></button>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="aion-glyph glyph-image">▧</span><span>Imágenes</span></button>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="aion-glyph glyph-library">▤</span><span>Biblioteca</span></button>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="aion-glyph glyph-project">◈</span><span>Proyectos</span></button>
                 </section>
-                <section className="sidebar-section">
-                  <div className="sidebar-heading">Chats</div>
-                  {messages.length > 0 ? <button className="sidebar-history-item" type="button" onClick={() => setMainMenuOpen(false)}>{messages.find((message) => message.role === "user")?.content.slice(0, 34) || "Conversación actual"}</button> : <div className="sidebar-empty">Tus conversaciones aparecerán aquí.</div>}
+                <section className="sidebar-section sidebar-chats">
+                  <div className="sidebar-heading"><span>RECIENTES</span><i /></div>
+                  {messages.length > 0 ? <button className="sidebar-history-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="history-dot" />{messages.find((message) => message.role === "user")?.content.slice(0, 34) || "Conversación actual"}</button> : <div className="sidebar-empty"><span className="empty-orbit">◎</span><span>Tus conversaciones aparecerán aquí.</span></div>}
                 </section>
               </div>
               <div className="sidebar-profile">
                 <div className="sidebar-avatar">{(userEmail?.[0] || "A").toUpperCase()}</div>
-                <div className="sidebar-profile-info"><strong>{userEmail || "Cuenta AION"}</strong><span>Cuenta personal</span></div>
-                <button className="sidebar-profile-menu" type="button" aria-label="Cerrar sesión" onClick={signOut}>⋯</button>
+                <div className="sidebar-profile-info"><strong>{userEmail || "Cuenta AION"}</strong><span><i /> Cuenta personal</span></div>
+                <button className="sidebar-profile-menu" type="button" aria-label="Cerrar sesión" title="Cerrar sesión" onClick={signOut}><span>↗</span></button>
               </div>
             </nav>
           </>
