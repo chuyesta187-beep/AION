@@ -27,23 +27,26 @@ export default function Home() {
   const filesInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!supabase) return;
-    let alive = true;
-    supabase.auth.getUser().then(({ data }) => {
-      if (!alive) return;
-      const email = data.user?.email ?? null;
-      setUserEmail(email);
-      if (email) setIntroVisible(false);
+    if (!supabase) {
       setAuthInitialized(true);
+      return;
+    }
+    let alive = true;
+    const applySession = (session: Awaited<ReturnType<typeof supabase.auth.getSession>>["data"]["session"]) => {
+      if (!alive) return;
+      // La sesión puede existir aunque el proveedor no devuelva un correo.
+      const accountLabel = session?.user?.email ?? (session?.user ? "Cuenta AION" : null);
+      setUserEmail(accountLabel);
+      if (session?.user) setIntroVisible(false);
+      setAuthInitialized(true);
+    };
+    supabase.auth.getSession().then(({ data }) => {
+      applySession(data.session);
     }).catch(() => {
       if (alive) setAuthInitialized(true);
     });
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (alive) {
-        const email = session?.user?.email ?? null;
-        setUserEmail(email);
-        if (email) setIntroVisible(false);
-      }
+      applySession(session);
     });
     return () => { alive = false; authListener.subscription.unsubscribe(); };
   }, []);
