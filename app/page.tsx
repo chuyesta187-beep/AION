@@ -8,6 +8,21 @@ type Attachment = { id: string; file: File; previewUrl?: string };
 type MessageAttachment = { name: string; type: string; previewUrl?: string; dataUrl?: string };
 type Message = { role: "user" | "assistant"; content: string; attachments?: MessageAttachment[] };
 
+
+function AionEmoji({ kind }: { kind: "new" | "search" | "core" | "orbit" | "image" | "library" | "project" | "history" }) {
+  const common = { viewBox: "0 0 40 40", className: "aion-emoji", "aria-hidden": true as const };
+  switch (kind) {
+    case "new": return <svg {...common}><path d="M8 9Q8 5 13 5H27Q32 5 32 10V25Q32 30 27 30H19L11 36V29Q7 27 7 22Z" fill="white" stroke="white" strokeWidth="1.5" strokeLinejoin="round"/><path d="M20 11V24M13.5 17.5H26.5" stroke="#080808" strokeWidth="3" strokeLinecap="round"/><circle cx="29" cy="8" r="4" fill="white" stroke="#080808" strokeWidth="1.5"/></svg>;
+    case "search": return <svg {...common}><circle cx="17" cy="17" r="10" fill="white" stroke="white" strokeWidth="2"/><circle cx="17" cy="17" r="5.5" fill="#090909"/><path d="M24.5 24.5 34 34" stroke="white" strokeWidth="5" strokeLinecap="round"/><path d="M24.5 24.5 34 34" stroke="#090909" strokeWidth="1.5" strokeLinecap="round"/></svg>;
+    case "core": return <svg {...common}><path d="M20 3 34 11V28L20 37 6 28V11Z" fill="white" stroke="white" strokeWidth="1.5" strokeLinejoin="round"/><path d="M20 9 28 14V25L20 31 12 25V14Z" fill="#090909"/><circle cx="20" cy="20" r="4" fill="white"/><path d="M20 0V6M36 20H31M9 31 13 27" stroke="white" strokeWidth="2" strokeLinecap="round"/></svg>;
+    case "orbit": return <svg {...common}><circle cx="20" cy="20" r="6" fill="white"/><ellipse cx="20" cy="20" rx="17" ry="8" fill="none" stroke="white" strokeWidth="3" transform="rotate(-32 20 20)"/><circle cx="32" cy="10" r="4" fill="white" stroke="#090909" strokeWidth="1.5"/><circle cx="9" cy="29" r="2.5" fill="white"/></svg>;
+    case "image": return <svg {...common}><rect x="4" y="6" width="32" height="27" rx="5" fill="white"/><circle cx="13" cy="14" r="3" fill="#090909"/><path d="m7 29 9-9 6 6 5-7 7 10Z" fill="#090909"/><path d="M9 36H31" stroke="white" strokeWidth="2.5" strokeLinecap="round"/></svg>;
+    case "library": return <svg {...common}><path d="M7 8Q7 5 10 5H29Q33 5 33 9V33H11Q7 33 7 29Z" fill="white"/><path d="M12 11H28M12 17H28M12 23H24" stroke="#090909" strokeWidth="2.5" strokeLinecap="round"/><path d="M7 29Q7 25 12 25H33" fill="none" stroke="#090909" strokeWidth="2"/></svg>;
+    case "project": return <svg {...common}><path d="M20 4 35 13V28L20 36 5 28V13Z" fill="white"/><path d="m20 11 8 5v9l-8 5-8-5v-9Z" fill="#090909"/><circle cx="20" cy="20" r="3" fill="white"/><path d="M5 13 20 22 35 13" fill="none" stroke="#090909" strokeWidth="2"/></svg>;
+    case "history": return <svg {...common}><path d="M20 4a16 16 0 1 1-14 8" fill="none" stroke="white" strokeWidth="3.5" strokeLinecap="round"/><path d="M5 5v9h9" fill="none" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M20 10v10l7 4" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/><circle cx="20" cy="20" r="2" fill="white"/></svg>;
+  }
+}
+
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -247,20 +262,20 @@ export default function Home() {
                 </a>
                 <button className="sidebar-close" type="button" aria-label="Cerrar menú" onClick={() => setMainMenuOpen(false)}>×</button>
               </div>
-              <button className="sidebar-new-chat" type="button" onClick={() => { setMessages([]); setInput(""); setAttachments([]); setMainMenuOpen(false); }}><span className="aion-glyph glyph-new" aria-hidden="true"><i>✦</i><b>＋</b></span><span>Nuevo chat</span><b>↵</b></button>
-              <div className="sidebar-search"><span className="aion-glyph glyph-search" aria-hidden="true"><i>◉</i><b>⌁</b></span><input aria-label="Buscar chats" placeholder="Buscar en AION" onChange={(event) => { const q = event.target.value.toLowerCase(); document.querySelectorAll(".sidebar-history-item").forEach((item) => { (item as HTMLElement).hidden = !item.textContent?.toLowerCase().includes(q); }); }} /></div>
+              <button className="sidebar-new-chat" type="button" onClick={() => { setMessages([]); setInput(""); setAttachments([]); setMainMenuOpen(false); }}><AionEmoji kind="new" /><span>Nuevo chat</span><b>↵</b></button>
+              <div className="sidebar-search"><AionEmoji kind="search" /><input aria-label="Buscar chats" placeholder="Buscar en AION" onChange={(event) => { const q = event.target.value.toLowerCase(); document.querySelectorAll(".sidebar-history-item").forEach((item) => { (item as HTMLElement).hidden = !item.textContent?.toLowerCase().includes(q); }); }} /></div>
               <div className="sidebar-scroll">
                 <section className="sidebar-section">
                   <div className="sidebar-heading"><span>ESPACIO AION</span><i /></div>
-                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="aion-glyph glyph-core" aria-hidden="true"><i>✧</i><b>◈</b></span><span>AION</span><em>IA</em></button>
-                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="aion-glyph glyph-orbit" aria-hidden="true"><i>◌</i><b>✦</b></span><span>Explorar</span></button>
-                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="aion-glyph glyph-image" aria-hidden="true"><i>▱</i><b>✧</b></span><span>Imágenes</span></button>
-                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="aion-glyph glyph-library" aria-hidden="true"><i>▥</i><b>·</b></span><span>Biblioteca</span></button>
-                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="aion-glyph glyph-project" aria-hidden="true"><i>⬡</i><b>✦</b></span><span>Proyectos</span></button>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><AionEmoji kind="core" /><span>AION</span><em>IA</em></button>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><AionEmoji kind="orbit" /><span>Explorar</span></button>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><AionEmoji kind="image" /><span>Imágenes</span></button>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><AionEmoji kind="library" /><span>Biblioteca</span></button>
+                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><AionEmoji kind="project" /><span>Proyectos</span></button>
                 </section>
                 <section className="sidebar-section sidebar-chats">
                   <div className="sidebar-heading"><span>RECIENTES</span><i /></div>
-                  {messages.length > 0 ? <button className="sidebar-history-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="history-dot" />{messages.find((message) => message.role === "user")?.content.slice(0, 34) || "Conversación actual"}</button> : <div className="sidebar-empty"><span className="empty-orbit" aria-hidden="true">⦿✧</span><span>Tus conversaciones aparecerán aquí.</span></div>}
+                  {messages.length > 0 ? <button className="sidebar-history-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="history-dot" />{messages.find((message) => message.role === "user")?.content.slice(0, 34) || "Conversación actual"}</button> : <div className="sidebar-empty"><AionEmoji kind="history" /><span>Tus conversaciones aparecerán aquí.</span></div>}
                 </section>
               </div>
               <div className="sidebar-profile">
