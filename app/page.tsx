@@ -13,6 +13,7 @@ export default function Home() {
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [loading, setLoading] = useState(false);
   const [attachMenuOpen, setAttachMenuOpen] = useState(false);
+  const [mainMenuOpen, setMainMenuOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const photosInputRef = useRef<HTMLInputElement>(null);
@@ -136,10 +137,20 @@ export default function Home() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="AION inicio">
-          <img src="/aion-logo.svg" alt="" className="brand-mark" />
-          <span>AION</span>
-        </a>
+        <button className="main-menu-button" type="button" aria-label="Abrir menú" aria-expanded={mainMenuOpen} onClick={() => setMainMenuOpen((open) => !open)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        {mainMenuOpen && (
+          <>
+            <button className="menu-backdrop" type="button" aria-label="Cerrar menú" onClick={() => setMainMenuOpen(false)} />
+            <nav className="main-menu" aria-label="Menú principal">
+              <a className="brand menu-brand" href="/" aria-label="AION inicio" onClick={() => setMainMenuOpen(false)}>
+                <img src="/aion-logo.svg" alt="" className="brand-mark" />
+                <span>AION</span>
+              </a>
+            </nav>
+          </>
+        )}
       </header>
 
       <section className="chat-area" aria-label="Chat AION">
