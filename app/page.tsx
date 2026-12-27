@@ -21,24 +21,10 @@ export default function Home() {
   const filesInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    try {
-      if (window.localStorage.getItem("aion-intro-seen-v2") === "1") {
-        setIntroVisible(false);
-        return;
-      }
-    } catch {
-      setIntroVisible(false);
-      return;
-    }
-
+    // Siempre reproducir la cinemática antes de mostrar el acceso.
     const timer = window.setTimeout(() => {
       setIntroVisible(false);
-      try {
-        window.localStorage.setItem("aion-intro-seen-v2", "1");
-      } catch {
-        // The intro can still finish if browser storage is unavailable.
-      }
-    }, 6500);
+    }, 6350);
 
     return () => window.clearTimeout(timer);
   }, []);
