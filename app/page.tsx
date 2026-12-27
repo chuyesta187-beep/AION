@@ -14,10 +14,34 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [attachMenuOpen, setAttachMenuOpen] = useState(false);
   const [mainMenuOpen, setMainMenuOpen] = useState(false);
+  const [introVisible, setIntroVisible] = useState(true);
   const bottomRef = useRef<HTMLDivElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const photosInputRef = useRef<HTMLInputElement>(null);
   const filesInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem("aion-intro-seen-v1") === "1") {
+        setIntroVisible(false);
+        return;
+      }
+    } catch {
+      setIntroVisible(false);
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setIntroVisible(false);
+      try {
+        window.localStorage.setItem("aion-intro-seen-v1", "1");
+      } catch {
+        // The intro can still finish if browser storage is unavailable.
+      }
+    }, 3600);
+
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     try {
@@ -136,6 +160,18 @@ export default function Home() {
 
   return (
     <main className="app-shell">
+      {introVisible && (
+        <div className="intro-screen" role="presentation">
+          <div className="intro-content">
+            <img src="/aion-logo.svg" alt="" className="intro-logo" />
+            <div className="intro-word" aria-label="AION">
+              {"AION".split("").map((letter, index) => (
+                <span key={letter} style={{ animationDelay: `${1.05 + index * 0.2}s` }}>{letter}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
       <header className="topbar">
         <button className="main-menu-button" type="button" aria-label="Abrir menú" aria-expanded={mainMenuOpen} onClick={() => setMainMenuOpen((open) => !open)}>
           <span className="hamburger-lines" aria-hidden="true"><i /><i /><i /></span>
