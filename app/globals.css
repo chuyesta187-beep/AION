@@ -1,12 +1,12 @@
 * { box-sizing: border-box; }
-html, body { min-height: 100%; margin: 0; }
+html, body { width: 100%; height: 100%; min-height: 100%; margin: 0; overflow: hidden; }
 body { background: #000; color: #f5f5f5; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 button, textarea { font: inherit; }
-.app-shell { min-height: 100dvh; display: flex; flex-direction: column; max-width: 100%; }
-.topbar { height: 68px; display: flex; align-items: center; padding: 0 26px; border-bottom: 1px solid #1d1d1d; }
+.app-shell { height: 100dvh; min-height: 0; display: flex; flex-direction: column; max-width: 100%; overflow: hidden; }
+.topbar { height: 68px; min-height: 68px; flex: 0 0 68px; display: flex; align-items: center; padding: 0 26px; border-bottom: 1px solid #1d1d1d; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-size: 17px; font-weight: 750; letter-spacing: 3px; }
 .brand-mark { width: 29px; height: 29px; display: block; }
-.chat-area { flex: 1; width: 100%; max-width: 850px; margin: 0 auto; padding: 36px 22px 20px; display: flex; flex-direction: column; }
+.chat-area { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 850px; margin: 0 auto; padding: 36px 22px 20px; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #333 transparent; }
 .welcome { flex: 1; min-height: 48vh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 25px; }
 .welcome-mark { width: 65px; height: 65px; }
 .welcome h1 { margin: 0; font-size: clamp(29px, 4.5vw, 36px); font-weight: 600; letter-spacing: -1.35px; line-height: 1.2; text-align: center; }
@@ -35,7 +35,7 @@ button, textarea { font: inherit; }
 .typing span { width: 6px; height: 6px; border-radius: 50%; background: #aaa; animation: pulse 1s infinite ease-in-out; }
 .typing span:nth-child(2) { animation-delay: .15s; } .typing span:nth-child(3) { animation-delay: .3s; }
 @keyframes pulse { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
-.composer { width: calc(100% - 36px); max-width: 760px; margin: 0 auto; display: flex; align-items: flex-end; gap: 10px; padding: 12px 13px; border: 1px solid #393939; border-radius: 21px; background: #111; }
+.composer { position: relative; z-index: 5; flex: 0 0 auto; width: calc(100% - 36px); max-width: 760px; margin: 0 auto; display: flex; align-items: flex-end; gap: 10px; padding: 12px 13px; border: 1px solid #393939; border-radius: 21px; background: #111; }
 .composer:focus-within { border-color: #777; }
 .composer-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; }
 .composer textarea { width: 100%; flex: 1; resize: none; max-height: 160px; min-height: 27px; border: 0; outline: 0; background: transparent; color: #fff; padding: 3px 0; line-height: 1.55; font-size: 17px; letter-spacing: -.15px; }
@@ -62,10 +62,10 @@ button, textarea { font: inherit; }
 .composer button:hover:not(:disabled) { transform: translateY(-2px); background: #e8e8e8; }
 .composer button:disabled { opacity: .35; cursor: not-allowed; }
 .composer button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.disclaimer { margin: 11px 12px 16px; color: #666; text-align: center; font-size: 12px; letter-spacing: .05px; }
+.disclaimer { flex: 0 0 auto; margin: 11px 12px max(16px, env(safe-area-inset-bottom)); color: #666; text-align: center; font-size: 12px; letter-spacing: .05px; }
 @media (max-width: 600px) {
-  .topbar { height: 60px; padding: 0 17px; }
-  .chat-area { padding: 20px 17px; }
+  .topbar { height: 60px; min-height: 60px; flex-basis: 60px; padding: 0 17px; }
+  .chat-area { min-height: 0; padding: 20px 17px 16px; }
   .welcome h1 { font-size: clamp(27px, 7vw, 32px); }
   .composer { width: calc(100% - 28px); }
   .message p, .message-content { font-size: 16px; }
