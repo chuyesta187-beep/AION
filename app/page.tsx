@@ -10,27 +10,54 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }), [messages, loading]);
+  useEffect(() => {
+    try {
+      const element = bottomRef.current;
+      if (element && typeof element.scrollIntoView === "function") {
+        element.scrollIntoView({ behavior: "smooth", block: "end" });
+      }
+    } catch {
+      // Scrolling is optional; it must never interrupt the chat.
+    }
+  }, [messages, loading]);
 
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = input.trim();
     if (!text || loading) return;
-    const next = [...messages, { role: "user" as const, content: text }];
+
+    const next: Message[] = [...messages, { role: "user", content: text }];
     setMessages(next);
     setInput("");
     setLoading(true);
+
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: next }),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "No se pudo obtener una respuesta.");
+
+      let data: { reply?: unknown; error?: unknown } = {};
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error("El servidor devolvió una respuesta que no se pudo leer.");
+      }
+
+      if (!response.ok) {
+        const detail = typeof data.error === "string" ? data.error : "No se pudo obtener una respuesta.";
+        throw new Error(detail);
+      }
+
+      if (typeof data.reply !== "string") {
+        throw new Error("AION recibió una respuesta inválida del servidor.");
+      }
+
       setMessages([...next, { role: "assistant", content: data.reply }]);
     } catch (error) {
-      setMessages([...next, { role: "assistant", content: error instanceof Error ? error.message : "Ocurrió un error." }]);
+      const message = error instanceof Error ? error.message : "Ocurrió un error inesperado.";
+      setMessages([...next, { role: "assistant", content: message }]);
     } finally {
       setLoading(false);
     }
