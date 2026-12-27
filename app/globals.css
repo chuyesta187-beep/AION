@@ -109,3 +109,28 @@ button, textarea { font: inherit; }
   .menu-backdrop { top: 60px; }
   .main-menu { top: 52px; left: 12px; }
 }
+
+/* Botón de menú visible y sin el cuadro blanco del estilo nativo. */
+.topbar .main-menu-button {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background: transparent !important;
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 8px;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.topbar .main-menu-button:hover,
+.topbar .main-menu-button:focus-visible {
+  background: #171717 !important;
+  outline: none;
+}
+.hamburger-lines { width: 23px; height: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+.hamburger-lines i { display: block; width: 23px; height: 2px; border-radius: 2px; background: #fff; }
