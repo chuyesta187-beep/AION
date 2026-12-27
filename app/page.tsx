@@ -11,8 +11,11 @@ export default function Home() {
   const [input, setInput] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [loading, setLoading] = useState(false);
+  const [attachMenuOpen, setAttachMenuOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const photosInputRef = useRef<HTMLInputElement>(null);
+  const filesInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     try {
@@ -32,7 +35,8 @@ export default function Home() {
       file,
     }));
     setAttachments((current) => [...current, ...incoming].slice(0, 10));
-    if (fileInputRef.current) fileInputRef.current.value = "";
+    [cameraInputRef, photosInputRef, filesInputRef].forEach((ref) => { if (ref.current) ref.current.value = ""; });
+    setAttachMenuOpen(false);
   }
 
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
@@ -132,25 +136,27 @@ export default function Home() {
       </section>
 
       <form className="composer" onSubmit={sendMessage}>
-        <input
-          ref={fileInputRef}
-          className="file-input"
-          type="file"
-          multiple
-          accept="image/*,.pdf,.txt,.doc,.docx,.csv,.json,.md"
-          onChange={(event) => addFiles(event.target.files)}
-          aria-label="Adjuntar fotos y archivos"
-        />
-        <button
-          className="attach-button"
-          type="button"
-          aria-label="Adjuntar fotos y archivos"
-          title="Adjuntar fotos y archivos"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={loading || attachments.length >= 10}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-        </button>
+        <input ref={cameraInputRef} className="file-input" type="file" accept="image/*" capture="environment" onChange={(event) => addFiles(event.target.files)} aria-label="Tomar una foto" />
+        <input ref={photosInputRef} className="file-input" type="file" accept="image/*" multiple onChange={(event) => addFiles(event.target.files)} aria-label="Elegir fotos" />
+        <input ref={filesInputRef} className="file-input" type="file" multiple accept="*/*" onChange={(event) => addFiles(event.target.files)} aria-label="Elegir archivos" />
+        <div className="attach-menu-wrap">
+          <button className="attach-button" type="button" aria-label="Añadir archivos" aria-expanded={attachMenuOpen} title="Añadir archivos" onClick={() => setAttachMenuOpen((open) => !open)} disabled={loading || attachments.length >= 10}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          </button>
+          {attachMenuOpen && (
+            <div className="attach-menu" role="menu">
+              <button type="button" role="menuitem" onClick={() => cameraInputRef.current?.click()}>
+                <span className="attach-menu-icon"><svg viewBox="0 0 24 24"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span>Cámara</span>
+              </button>
+              <button type="button" role="menuitem" onClick={() => photosInputRef.current?.click()}>
+                <span className="attach-menu-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 3-4 5 6"/></svg></span><span>Fotos</span>
+              </button>
+              <button type="button" role="menuitem" onClick={() => filesInputRef.current?.click()}>
+                <span className="attach-menu-icon"><svg viewBox="0 0 24 24"><path d="M7 7v10a5 5 0 0 0 10 0V6a3 3 0 0 0-6 0v10a1 1 0 0 0 2 0V8"/></svg></span><span>Archivos</span>
+              </button>
+            </div>
+          )}
+        </div>
         <div className="composer-main">
           {attachments.length > 0 && (
             <div className="attachment-list">
