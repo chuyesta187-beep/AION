@@ -3,8 +3,9 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
-type Attachment = { id: string; file: File };
-type Message = { role: "user" | "assistant"; content: string; attachments?: string[] };
+type Attachment = { id: string; file: File; previewUrl?: string };
+type MessageAttachment = { name: string; type: string; previewUrl?: string };
+type Message = { role: "user" | "assistant"; content: string; attachments?: MessageAttachment[] };
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -33,6 +34,7 @@ export default function Home() {
     const incoming = Array.from(fileList).map((file) => ({
       id: `${file.name}-${file.size}-${file.lastModified}-${Math.random()}`,
       file,
+      previewUrl: file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined,
     }));
     setAttachments((current) => [...current, ...incoming].slice(0, 10));
     [cameraInputRef, photosInputRef, filesInputRef].forEach((ref) => { if (ref.current) ref.current.value = ""; });
@@ -50,7 +52,7 @@ export default function Home() {
     const next: Message[] = [...messages, {
       role: "user",
       content: messageText,
-      attachments: attachmentNames,
+      attachments: messageAttachments,
     }];
     setMessages(next);
     setInput("");
@@ -115,16 +117,20 @@ export default function Home() {
                   </div>
                 ) : (
                   <div className="user-message-content">
-                    <p>{message.content}</p>
                     {message.attachments?.length ? (
                       <div className="sent-attachments">
-                        {message.attachments.map((name, fileIndex) => (
-                          <span className="sent-attachment" key={fileIndex}>
-                            <span className="file-symbol">↗</span>{name}
-                          </span>
+                        {message.attachments.map((attachment, fileIndex) => (
+                          attachment.type.startsWith("image/") && attachment.previewUrl ? (
+                            <img className="sent-image" src={attachment.previewUrl} alt={attachment.name} key={fileIndex} />
+                          ) : (
+                            <span className="sent-attachment" key={fileIndex}>
+                              <span className="file-symbol">FILE</span><span>{attachment.name}</span>
+                            </span>
+                          )
                         ))}
                       </div>
                     ) : null}
+                    {message.content && <p>{message.content}</p>}
                   </div>
                 )}
               </article>
@@ -162,7 +168,9 @@ export default function Home() {
             <div className="attachment-list">
               {attachments.map(({ id, file }) => (
                 <div className="attachment-chip" key={id}>
-                  <span className="attachment-file-icon">FILE</span>
+                  {file.type.startsWith("image/") && attachments.find((item) => item.id === id)?.previewUrl ? (
+                    <img className="attachment-thumb" src={attachments.find((item) => item.id === id)?.previewUrl} alt={file.name} />
+                  ) : <span className="attachment-file-icon">FILE</span>}
                   <span className="attachment-name" title={file.name}>{file.name}</span>
                   <button
                     type="button"
