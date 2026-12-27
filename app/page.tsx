@@ -137,11 +137,11 @@ export default function Home() {
   }
 
   useEffect(() => {
-    // La cinemática solo se muestra a visitantes que todavía no han iniciado sesión.
-    if (!authInitialized || userEmail) return;
+    // Mostrar la cinemática al entrar, incluso si la sesión ya está iniciada.
+    if (!authInitialized) return;
     const timer = window.setTimeout(() => setIntroVisible(false), 6350);
     return () => window.clearTimeout(timer);
-  }, [authInitialized, userEmail]);
+  }, [authInitialized]);
 
   useEffect(() => {
     try {
@@ -260,7 +260,7 @@ export default function Home() {
 
   return (
     <main className="app-shell">
-      {authInitialized && !userEmail && introVisible && (
+      {authInitialized && introVisible && (
         <div className="intro-screen" role="presentation">
           <div className="holiday-corner holiday-top-left" aria-hidden="true"><span>✳</span><i /><b>✦</b></div>
           <div className="holiday-corner holiday-top-right" aria-hidden="true"><span>❄</span><i /><b>✧</b></div>
