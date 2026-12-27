@@ -22,7 +22,7 @@ export default function Home() {
 
   useEffect(() => {
     try {
-      if (window.localStorage.getItem("aion-intro-seen-v1") === "1") {
+      if (window.localStorage.getItem("aion-intro-seen-v2") === "1") {
         setIntroVisible(false);
         return;
       }
@@ -34,7 +34,7 @@ export default function Home() {
     const timer = window.setTimeout(() => {
       setIntroVisible(false);
       try {
-        window.localStorage.setItem("aion-intro-seen-v1", "1");
+        window.localStorage.setItem("aion-intro-seen-v2", "1");
       } catch {
         // The intro can still finish if browser storage is unavailable.
       }
