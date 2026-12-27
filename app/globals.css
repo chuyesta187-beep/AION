@@ -364,3 +364,12 @@ button, textarea { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .login-screen { animation-duration: .01ms; }
 }
+
+
+/* Acceso Google y cuenta autenticada. */
+.login-card .google-login-button { cursor: pointer; transition: filter .18s ease, transform .18s ease; }
+.login-card .google-login-button:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+.login-card .google-login-button:disabled { cursor: wait; opacity: .8 !important; }
+.menu-account { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; padding: 14px 5px 4px; border-top: 1px solid #292929; }
+.menu-account span { color: #aaa; font-size: 12px; overflow-wrap: anywhere; }
+.menu-account button { align-self: flex-start; padding: 9px 12px; border: 1px solid #333; border-radius: 9px; background: #1a1a1a; color: #fff; cursor: pointer; }
