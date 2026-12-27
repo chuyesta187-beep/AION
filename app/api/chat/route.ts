@@ -11,13 +11,30 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const messages = Array.isArray(body.messages) ? body.messages : [];
+    const hasImages = messages.some((message: any) =>
+      message.role === "user" && Array.isArray(message.content) &&
+      message.content.some((part: any) => part.type === "image_url" && typeof part.image_url?.url === "string")
+    );
+
     const safeMessages = messages
       .filter((message: any) =>
         (message.role === "user" || message.role === "assistant") &&
-        typeof message.content === "string"
+        (typeof message.content === "string" || (message.role === "user" && Array.isArray(message.content)))
       )
       .slice(-20)
-      .map((message: any) => ({ role: message.role, content: message.content.slice(0, 6000) }));
+      .map((message: any) => {
+        if (typeof message.content === "string") {
+          return { role: message.role, content: message.content.slice(0, 6000) };
+        }
+        const parts = message.content
+          .filter((part: any) =>
+            (part.type === "text" && typeof part.text === "string") ||
+            (part.type === "image_url" && typeof part.image_url?.url === "string" &&
+              /^data:image\/(jpeg|png|webp|gif);base64,/.test(part.image_url.url))
+          )
+          .slice(0, 4);
+        return { role: message.role, content: parts };
+      });
 
     if (!safeMessages.length) {
       return NextResponse.json({ error: "Escribe un mensaje para comenzar." }, { status: 400 });
@@ -30,7 +47,7 @@ export async function POST(request: NextRequest) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+        model: hasImages ? "qwen/qwen3.8-27b" : (process.env.GROQ_MODEL || "openai/gpt-oss-120b"),
         messages: [
           {
             role: "system",
