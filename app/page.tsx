@@ -16,6 +16,7 @@ export default function Home() {
   const [attachMenuOpen, setAttachMenuOpen] = useState(false);
   const [mainMenuOpen, setMainMenuOpen] = useState(false);
   const [introVisible, setIntroVisible] = useState(true);
+  const [authInitialized, setAuthInitialized] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState("");
@@ -29,10 +30,20 @@ export default function Home() {
     if (!supabase) return;
     let alive = true;
     supabase.auth.getUser().then(({ data }) => {
-      if (alive) setUserEmail(data.user?.email ?? null);
+      if (!alive) return;
+      const email = data.user?.email ?? null;
+      setUserEmail(email);
+      if (email) setIntroVisible(false);
+      setAuthInitialized(true);
+    }).catch(() => {
+      if (alive) setAuthInitialized(true);
     });
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (alive) setUserEmail(session?.user?.email ?? null);
+      if (alive) {
+        const email = session?.user?.email ?? null;
+        setUserEmail(email);
+        if (email) setIntroVisible(false);
+      }
     });
     return () => { alive = false; authListener.subscription.unsubscribe(); };
   }, []);
@@ -60,13 +71,11 @@ export default function Home() {
   }
 
   useEffect(() => {
-    // Siempre reproducir la cinemática antes de mostrar el acceso.
-    const timer = window.setTimeout(() => {
-      setIntroVisible(false);
-    }, 6350);
-
+    // La cinemática solo se muestra a visitantes que todavía no han iniciado sesión.
+    if (!authInitialized || userEmail) return;
+    const timer = window.setTimeout(() => setIntroVisible(false), 6350);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [authInitialized, userEmail]);
 
   useEffect(() => {
     try {
@@ -185,7 +194,7 @@ export default function Home() {
 
   return (
     <main className="app-shell">
-      {introVisible && (
+      {authInitialized && !userEmail && introVisible && (
         <div className="intro-screen" role="presentation">
           <div className="holiday-corner holiday-top-left" aria-hidden="true"><span>✳</span><i /><b>✦</b></div>
           <div className="holiday-corner holiday-top-right" aria-hidden="true"><span>❄</span><i /><b>✧</b></div>
@@ -201,7 +210,7 @@ export default function Home() {
           </div>
         </div>
       )}
-      {!introVisible && (
+      {authInitialized && !userEmail && !introVisible && (
         <section className="login-screen" aria-label="Iniciar sesión en AION">
           <div className="login-card">
             <img src="/aion-logo.svg" alt="" className="login-logo" />
