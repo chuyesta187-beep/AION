@@ -162,11 +162,15 @@ export default function Home() {
     <main className="app-shell">
       {introVisible && (
         <div className="intro-screen" role="presentation">
+          <div className="holiday-corner holiday-top-left" aria-hidden="true"><span>✳</span><i /><b>✦</b></div>
+          <div className="holiday-corner holiday-top-right" aria-hidden="true"><span>❄</span><i /><b>✧</b></div>
+          <div className="holiday-corner holiday-bottom-left" aria-hidden="true"><span>✧</span><i /><b>❄</b></div>
+          <div className="holiday-corner holiday-bottom-right" aria-hidden="true"><span>✦</span><i /><b>✳</b></div>
           <div className="intro-content">
             <img src="/aion-logo.svg" alt="" className="intro-logo" />
             <div className="intro-word" aria-label="AION">
               {"AION".split("").map((letter, index) => (
-                <span key={letter} style={{ animationDelay: `${1.05 + index * 0.2}s` }}>{letter}</span>
+                <span key={letter} style={{ animationDelay: `${1.45 + index * 0.42}s` }}>{letter}</span>
               ))}
             </div>
           </div>
