@@ -557,10 +557,10 @@ export default function Home() {
                       }}>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
                       </button>
-                      <button type="button" title="Me gusta" aria-label="Me gusta" className={messageFeedback[index] === "like" ? "selected" : ""} onClick={() => setMessageFeedback(current => ({ ...current, [index]: current[index] === "like" ? undefined as never : "like" }))}>
+                      <button type="button" title="Me gusta" aria-label="Me gusta" className={messageFeedback[index] === "like" ? "selected" : ""} onClick={() => setMessageFeedback(current => { const next = { ...current }; if (next[index] === "like") delete next[index]; else next[index] = "like"; return next; })}>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8c2 0 3 1.5 2.5 3.5L13.5 10H19a2 2 0 0 1 2 2l-1.5 7a2 2 0 0 1-2 2H7"/></svg>
                       </button>
-                      <button type="button" title="No me gusta" aria-label="No me gusta" className={messageFeedback[index] === "dislike" ? "selected" : ""} onClick={() => setMessageFeedback(current => ({ ...current, [index]: current[index] === "dislike" ? undefined as never : "dislike" }))}>
+                      <button type="button" title="No me gusta" aria-label="No me gusta" className={messageFeedback[index] === "dislike" ? "selected" : ""} onClick={() => setMessageFeedback(current => { const next = { ...current }; if (next[index] === "dislike") delete next[index]; else next[index] = "dislike"; return next; })}>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 8c2 0 3-1.5 2.5-3.5L13.5 14H19a2 2 0 0 0 2-2l-1.5-7a2 2 0 0 0-2-2H7"/></svg>
                       </button>
                       <button type="button" title="Compartir" aria-label="Compartir respuesta" onClick={async () => {
