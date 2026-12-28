@@ -56,8 +56,8 @@ Conserva lo que ya funciona y evita cambios innecesarios. Usa rutas relativas se
     const safeFiles = Array.isArray(parsed.files) ? parsed.files.slice(0, 12).filter((file: any) =>
       typeof file?.path === "string" && typeof file?.content === "string" &&
       file.path.length <= 180 && !file.path.startsWith("/") && !file.path.split("/").includes("..") &&
-      !/^[a-zA-Z]:\\\\/.test(file.path)
-    ).map((file: any) => ({ path: file.path.replace(/^\.\\//, ""), content: file.content.slice(0, 50000) })) : [];
+      !/^[a-zA-Z]:/.test(file.path)
+    ).map((file: any) => ({ path: file.path.replace(/^[.][/]/, ""), content: file.content.slice(0, 50000) })) : [];
     return NextResponse.json({ reply: typeof parsed.reply === "string" ? parsed.reply.slice(0, 3000) : "Cambios preparados.", files: safeFiles });
   } catch {
     return NextResponse.json({ error: "No se pudo conectar con el asistente de Hosting." }, { status: 500 });
