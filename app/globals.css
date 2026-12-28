@@ -593,3 +593,100 @@ button, textarea { font: inherit; }
 .sidebar-history-item .aion-menu-icon { width: 17px; height: 17px; flex: 0 0 17px; opacity: .68; }
 .sidebar-profile-menu .aion-menu-icon { width: 19px; height: 19px; flex: 0 0 19px; }
 .sidebar-profile-menu { display: grid; place-items: center; }
+
+
+/* Bloques de código y acciones compactas de las respuestas AION. */
+.aion-code-block {
+  overflow: hidden;
+  margin: 16px 0;
+  border: 1px solid #303030;
+  border-radius: 12px;
+  background: #090909;
+}
+.aion-code-header {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 12px;
+  border-bottom: 1px solid #292929;
+  background: #151515;
+  color: #aaa;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .7px;
+}
+.aion-code-header button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 29px;
+  padding: 5px 9px;
+  border: 1px solid #363636;
+  border-radius: 7px;
+  background: #202020;
+  color: #e5e5e5;
+  font: inherit;
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.aion-code-header button:hover { border-color: #666; background: #292929; }
+.aion-code-header button svg {
+  width: 14px; height: 14px; fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.aion-code-block pre {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0;
+  padding: 15px;
+  color: #e7e7e7;
+  font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+  tab-size: 2;
+}
+.aion-code-block pre code { color: inherit; font: inherit; }
+.message-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 12px;
+}
+.message-actions button {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #858585;
+  cursor: pointer;
+  transition: color .16s ease, background .16s ease, border-color .16s ease;
+}
+.message-actions button:hover,
+.message-actions button.selected {
+  color: #f1f1f1;
+  border-color: #333;
+  background: #1c1c1c;
+}
+.message-actions button.selected { color: #fff; }
+.message-actions svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 600px) {
+  .aion-code-block { border-radius: 10px; }
+  .aion-code-block pre { padding: 12px; font-size: 11px; }
+  .message-actions { gap: 2px; margin-top: 10px; }
+  .message-actions button { width: 32px; height: 32px; }
+}
