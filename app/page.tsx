@@ -106,12 +106,12 @@ export default function Home() {
     setMainMenuOpen(false);
   }
 
-  async function saveMessage(conversationId: string, message: Message) {
-    if (!supabase || !userId) return;
+  async function saveMessage(conversationId: string, message: Message, ownerId: string | null = userId) {
+    if (!supabase || !ownerId) return;
     const safeAttachments = (message.attachments ?? []).map(({ name, type }) => ({ name, type }));
     const { error } = await supabase.from("aion_messages").insert({
       conversation_id: conversationId,
-      user_id: userId,
+      user_id: ownerId,
       role: message.role,
       content: message.content,
       attachments: safeAttachments,
@@ -221,12 +221,20 @@ export default function Home() {
     }];
     setMessages(next);
     let conversationId = activeConversationId;
-    if (supabase && userId) {
+    let ownerId = userId;
+    if (supabase) {
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      ownerId = authData.user?.id ?? null;
+      if (authError || !ownerId) {
+        setHistoryError("AION no detecta una sesión válida de Supabase. Cierra sesión y vuelve a entrar con Google.");
+      }
+    }
+    if (supabase && ownerId) {
       if (!conversationId) {
         const title = messageText.slice(0, 60) || "Nuevo chat";
         const { data: created, error: createError } = await supabase
           .from("aion_conversations")
-          .insert({ user_id: userId, title })
+          .insert({ user_id: ownerId, title })
           .select("id,title,updated_at")
           .single();
         if (!createError && created) {
@@ -238,7 +246,7 @@ export default function Home() {
           setHistoryError(`No se pudo crear el chat: ${createError?.message || "error desconocido"}`);
         }
       }
-      if (conversationId) await saveMessage(conversationId, next[next.length - 1]);
+      if (conversationId) await saveMessage(conversationId, next[next.length - 1], ownerId);
     }
     setInput("");
     setAttachments([]);
@@ -282,13 +290,13 @@ export default function Home() {
 
       const assistantMessage: Message = { role: "assistant", content: data.reply };
       setMessages([...next, assistantMessage]);
-      if (conversationId) await saveMessage(conversationId, assistantMessage);
+      if (conversationId) await saveMessage(conversationId, assistantMessage, ownerId);
       if (conversationId && supabase && userId) {
         const { data: updated } = await supabase
           .from("aion_conversations")
           .update({ updated_at: new Date().toISOString() })
           .eq("id", conversationId)
-          .eq("user_id", userId)
+          .eq("user_id", ownerId)
           .select("id,title,updated_at")
           .single();
         if (updated) setConversations((current) => [updated as Conversation, ...current.filter((item) => item.id !== conversationId)]);
