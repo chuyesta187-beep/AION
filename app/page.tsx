@@ -167,7 +167,12 @@ export default function Home() {
       }
       const reply = typeof data.reply === "string" ? data.reply : "Cambios preparados.";
       setHostingAiReply(changes.length ? reply + "\n\nSe prepararon " + changes.length + " archivo(s). Revisa el editor; se guardarán automáticamente en este dispositivo." : reply);
-      hostingAiHistoryRef.current = [...hostingAiHistoryRef.current, { role: "user", content: requestText }, { role: "assistant", content: reply }].slice(-8);
+      const updatedHistory: Array<{ role: "user" | "assistant"; content: string }> = [
+        ...hostingAiHistoryRef.current,
+        { role: "user", content: requestText },
+        { role: "assistant", content: reply },
+      ];
+      hostingAiHistoryRef.current = updatedHistory.slice(-8);
     } catch (error) { setHostingAiReply(error instanceof Error ? error.message : "No se pudo conectar con AION."); }
   }
 
