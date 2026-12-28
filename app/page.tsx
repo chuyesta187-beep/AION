@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 type Attachment = { id: string; file: File; previewUrl?: string };
 type MessageAttachment = { name: string; type: string; previewUrl?: string; dataUrl?: string };
 type Message = { role: "user" | "assistant"; content: string; attachments?: MessageAttachment[] };
+type Conversation = { id: string; title: string; updated_at: string };
 
 
 export default function Home() {
@@ -19,6 +20,9 @@ export default function Home() {
   const [introVisible, setIntroVisible] = useState(true);
   const [authInitialized, setAuthInitialized] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState("");
   const supabase = createClient();
@@ -38,6 +42,7 @@ export default function Home() {
       // La sesión puede existir aunque el proveedor no devuelva un correo.
       const accountLabel = session?.user?.email ?? (session?.user ? "Cuenta AION" : null);
       setUserEmail(accountLabel);
+      setUserId(session?.user?.id ?? null);
       
       setAuthInitialized(true);
     };
@@ -51,6 +56,59 @@ export default function Home() {
     });
     return () => { alive = false; authListener.subscription.unsubscribe(); };
   }, []);
+
+  useEffect(() => {
+    if (!supabase || !userId) {
+      setConversations([]);
+      setActiveConversationId(null);
+      return;
+    }
+    let cancelled = false;
+    async function loadConversations() {
+      const { data, error } = await supabase
+        .from("aion_conversations")
+        .select("id,title,updated_at")
+        .eq("user_id", userId)
+        .order("updated_at", { ascending: false });
+      if (!cancelled && !error) setConversations((data ?? []) as Conversation[]);
+    }
+    loadConversations();
+    return () => { cancelled = true; };
+  }, [userId]);
+
+  async function openConversation(conversationId: string) {
+    if (!supabase || !userId) return;
+    const { data, error } = await supabase
+      .from("aion_messages")
+      .select("role,content,attachments")
+      .eq("conversation_id", conversationId)
+      .eq("user_id", userId)
+      .order("created_at", { ascending: true });
+    if (error) {
+      console.error("No se pudo cargar la conversación:", error.message);
+      return;
+    }
+    setMessages((data ?? []).map((item: any) => ({
+      role: item.role,
+      content: item.content,
+      attachments: Array.isArray(item.attachments) ? item.attachments : [],
+    })));
+    setActiveConversationId(conversationId);
+    setMainMenuOpen(false);
+  }
+
+  async function saveMessage(conversationId: string, message: Message) {
+    if (!supabase || !userId) return;
+    const safeAttachments = (message.attachments ?? []).map(({ name, type }) => ({ name, type }));
+    const { error } = await supabase.from("aion_messages").insert({
+      conversation_id: conversationId,
+      user_id: userId,
+      role: message.role,
+      content: message.content,
+      attachments: safeAttachments,
+    });
+    if (error) console.error("No se pudo guardar un mensaje:", error.message);
+  }
 
   async function signInWithGoogle() {
     setAuthLoading(true);
@@ -72,6 +130,9 @@ export default function Home() {
     await supabase.auth.signOut();
     setMainMenuOpen(false);
     setMessages([]);
+    setConversations([]);
+    setActiveConversationId(null);
+    setUserId(null);
   }
 
   useEffect(() => {
@@ -147,6 +208,25 @@ export default function Home() {
       attachments: messageAttachments,
     }];
     setMessages(next);
+    let conversationId = activeConversationId;
+    if (supabase && userId) {
+      if (!conversationId) {
+        const title = messageText.slice(0, 60) || "Nuevo chat";
+        const { data: created, error: createError } = await supabase
+          .from("aion_conversations")
+          .insert({ user_id: userId, title })
+          .select("id,title,updated_at")
+          .single();
+        if (!createError && created) {
+          conversationId = created.id;
+          setActiveConversationId(created.id);
+          setConversations((current) => [created as Conversation, ...current]);
+        } else {
+          console.error("No se pudo crear la conversación:", createError?.message);
+        }
+      }
+      if (conversationId) await saveMessage(conversationId, next[next.length - 1]);
+    }
     setInput("");
     setAttachments([]);
     setLoading(true);
@@ -187,7 +267,19 @@ export default function Home() {
         throw new Error("AION recibió una respuesta inválida del servidor.");
       }
 
-      setMessages([...next, { role: "assistant", content: data.reply }]);
+      const assistantMessage: Message = { role: "assistant", content: data.reply };
+      setMessages([...next, assistantMessage]);
+      if (conversationId) await saveMessage(conversationId, assistantMessage);
+      if (conversationId && supabase && userId) {
+        const { data: updated } = await supabase
+          .from("aion_conversations")
+          .update({ updated_at: new Date().toISOString() })
+          .eq("id", conversationId)
+          .eq("user_id", userId)
+          .select("id,title,updated_at")
+          .single();
+        if (updated) setConversations((current) => [updated as Conversation, ...current.filter((item) => item.id !== conversationId)]);
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : "Ocurrió un error inesperado.";
       setMessages([...next, { role: "assistant", content: message }]);
@@ -248,7 +340,7 @@ export default function Home() {
                 </a>
                 <button className="sidebar-close" type="button" aria-label="Cerrar menú" onClick={() => setMainMenuOpen(false)}>×</button>
               </div>
-              <button className="sidebar-new-chat" type="button" onClick={() => { setMessages([]); setInput(""); setAttachments([]); setMainMenuOpen(false); }}><span className="aion-glyph glyph-new" aria-hidden="true"><i>✦</i><b>＋</b></span><span>Nuevo chat</span><b>↵</b></button>
+              <button className="sidebar-new-chat" type="button" onClick={() => { setMessages([]); setInput(""); setAttachments([]); setActiveConversationId(null); setMainMenuOpen(false); }}><span className="aion-glyph glyph-new" aria-hidden="true"><i>✦</i><b>＋</b></span><span>Nuevo chat</span><b>↵</b></button>
               <div className="sidebar-search"><span className="aion-glyph glyph-search" aria-hidden="true"><i>◉</i><b>⌁</b></span><input aria-label="Buscar chats" placeholder="Buscar en AION" onChange={(event) => { const q = event.target.value.toLowerCase(); document.querySelectorAll(".sidebar-history-item").forEach((item) => { (item as HTMLElement).hidden = !item.textContent?.toLowerCase().includes(q); }); }} /></div>
               <div className="sidebar-scroll">
                 <section className="sidebar-section">
@@ -261,7 +353,11 @@ export default function Home() {
                 </section>
                 <section className="sidebar-section sidebar-chats">
                   <div className="sidebar-heading"><span>RECIENTES</span><i /></div>
-                  {messages.length > 0 ? <button className="sidebar-history-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="history-dot" />{messages.find((message) => message.role === "user")?.content.slice(0, 34) || "Conversación actual"}</button> : <div className="sidebar-empty"><span className="empty-orbit" aria-hidden="true">⦿✧</span><span>Tus conversaciones aparecerán aquí.</span></div>}
+                  {conversations.length > 0 ? conversations.map((conversation) => (
+                    <button className="sidebar-history-item" type="button" key={conversation.id} onClick={() => openConversation(conversation.id)} aria-current={activeConversationId === conversation.id ? "page" : undefined}>
+                      <span className="history-dot" />{conversation.title || "Conversación"}
+                    </button>
+                  )) : <div className="sidebar-empty"><span className="empty-orbit" aria-hidden="true">⦿✧</span><span>Tus conversaciones aparecerán aquí.</span></div>}
                 </section>
               </div>
               <div className="sidebar-profile">
