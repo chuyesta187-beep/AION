@@ -148,7 +148,7 @@ export default function Home() {
       const response = await fetch("/api/hosting-ai", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt: requestText, projectType: hostingType === "bot" ? "Bot" : "Web", technology: hostingTech,
-          files: hostingLocalFiles.filter(file => !file.isDirectory).map(file => ({ path: file.path, content: file.content.slice(0, 10000) })),
+          files: hostingLocalFiles.filter(file => !file.isDirectory && !/^\\.env($|\\.)/i.test(file.name)).map(file => ({ path: file.path, content: file.content.slice(0, 10000) })),
           history: hostingAiHistoryRef.current.slice(-6) }),
       });
       const data = await response.json();
