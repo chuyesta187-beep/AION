@@ -868,3 +868,30 @@ button, textarea { font: inherit; }
 .hosting-settings-row strong{color:#ddd;text-align:right;font-weight:550}
 @media(max-width:600px){.hosting-tabs{gap:2px;margin-left:-2px;margin-right:-2px}.hosting-tabs button{padding:0 12px;font-size:11px}.hosting-settings-row{font-size:11px}}
 @media(max-width:650px){.hosting-dashboard-grid{grid-template-columns:1fr}.hosting-server-heading{align-items:flex-start;flex-direction:column}.hosting-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.hosting-controls button{padding:0 6px;font-size:10px}.hosting-server-heading h2{font-size:25px}}
+
+/* AION Hosting: explorador y editor profesional */
+.hosting-file-workspace{display:grid;grid-template-columns:minmax(190px,260px) minmax(0,1fr);min-height:440px;margin-top:15px;overflow:hidden;border:1px solid #30343b;border-radius:13px;background:#0b0d10}
+.hosting-file-tree{min-width:0;padding:13px 8px;border-right:1px solid #292d34;background:#101318;overflow:auto}
+.hosting-file-tree>strong{display:block;padding:5px 9px 12px;color:#777f8b;font-size:9px;letter-spacing:1.2px}
+.hosting-file-tree button{display:flex;align-items:center;gap:9px;width:100%;min-height:35px;padding-top:0;padding-right:8px;padding-bottom:0;border:0;border-radius:6px;background:transparent;color:#bfc5ce;text-align:left;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.hosting-file-tree button:hover{background:#1b2028;color:#fff}
+.hosting-file-tree button.selected{background:#242c38;color:#fff}
+.hosting-file-tree button span{display:inline-grid;place-items:center;min-width:29px;height:21px;border:1px solid #343b47;border-radius:5px;color:#aeb8c7;font-size:8px;font-weight:700}
+.hosting-file-editor{display:flex;min-width:0;flex-direction:column;background:#0b0d10}
+.hosting-editor-head{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:43px;padding:0 13px;border-bottom:1px solid #292d34;background:#11151b}
+.hosting-editor-head strong{min-width:0;overflow:hidden;color:#e5e8ed;font-size:11px;font-weight:550;text-overflow:ellipsis;white-space:nowrap}
+.hosting-editor-head span{flex:0 0 auto;color:#7eaa91;font-size:9px}
+.hosting-file-editor textarea{display:block;width:100%;min-height:395px;flex:1;padding:16px;border:0;outline:none;resize:vertical;background:#0b0d10;color:#d7dee9;font:12px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:2;white-space:pre}
+.hosting-editor-empty{padding:20px;color:#747d89;font-size:12px}
+.hosting-file-toolbar>span{color:#7eaa91!important}
+.hosting-ai-reply{white-space:pre-wrap}
+@media(max-width:650px){
+ .hosting-file-workspace{grid-template-columns:118px minmax(0,1fr);min-height:420px}
+ .hosting-file-tree{padding:10px 5px}
+ .hosting-file-tree button{gap:5px;padding-right:4px;font-size:10px}
+ .hosting-file-tree button span{min-width:23px;font-size:7px}
+ .hosting-file-editor textarea{min-height:375px;padding:11px;font-size:11px}
+ .hosting-editor-head{padding:0 8px}
+ .hosting-editor-head strong{font-size:10px}
+ .hosting-editor-head span{font-size:8px}
+}
