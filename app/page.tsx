@@ -11,6 +11,21 @@ type Conversation = { id: string; title: string; updated_at: string };
 
 
 
+function cleanTextForSpeech(value: string) {
+  return value
+    .replace(/```[\\s\\S]*?```/g, " ")
+    .replace(/`[^`]*`/g, " ")
+    .replace(/https?:\\/\\/\\S+/gi, " ")
+    .replace(/!?\\[([^\\]]*)\\]\\([^)]*\\)/g, "$1")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/(^|\\n)\\s{0,3}#{1,6}\\s*/g, "$1")
+    .replace(/[*_~|>]/g, " ")
+    .replace(/[“”‘’"'«»„‟]/g, " ")
+    .replace(/[\\p{P}\\p{S}]/gu, " ")
+    .replace(/\\s+/g, " ")
+    .trim();
+}
+
 function CodeBlock({ code, language }: { code: string; language: string }) {
   const [copied, setCopied] = useState(false);
   async function copyCode() {
@@ -545,7 +560,9 @@ export default function Home() {
                       <button type="button" title="Escuchar" aria-label="Escuchar respuesta" onClick={() => {
                         if ("speechSynthesis" in window) {
                           window.speechSynthesis.cancel();
-                          const utterance = new SpeechSynthesisUtterance(message.content);
+                          const spokenText = cleanTextForSpeech(message.content);
+                          if (!spokenText) return;
+                          const utterance = new SpeechSynthesisUtterance(spokenText);
                           utterance.lang = "es-CO";
                           window.speechSynthesis.speak(utterance);
                         }
