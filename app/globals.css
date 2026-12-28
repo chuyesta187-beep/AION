@@ -833,6 +833,22 @@ button, textarea { font: inherit; }
 .hosting-ai-reply{min-height:75px;padding:10px;border:1px solid #2d2d2d;border-radius:8px;background:#090909;color:#bbb;font-size:11px;line-height:1.6}
 .hosting-ai-form{display:flex;gap:7px;margin-top:10px}.hosting-ai-form input{flex:1;min-width:0;height:40px;padding:0 10px;border:1px solid #333;border-radius:8px;background:#090909;color:#eee;font-size:11px}.hosting-ai-form button{width:40px;border:1px solid #ddd;border-radius:8px;background:#eee;color:#111;font-size:18px}
 .hosting-panel-disclaimer{margin:14px 0;color:#777;font-size:10px;line-height:1.5}
+.hosting-files-top{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}
+.hosting-files-top>div{min-width:0}
+.hosting-files-top>button,.hosting-file-toolbar button,.hosting-vars-actions button{flex:0 0 auto;padding:9px 12px;border:1px solid #414141;border-radius:8px;background:#202020;color:#eee;font-size:11px;cursor:pointer}
+.hosting-hidden-input{display:none}
+.hosting-file-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+.hosting-file-toolbar span{margin-left:auto;color:#777;font-size:10px}
+.hosting-ai-heading{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.hosting-ai-heading>span{display:grid;place-items:center;width:34px;height:34px;border:1px solid #444;border-radius:10px;color:#eee;font-size:11px;font-weight:700}
+.hosting-ai-capabilities{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 13px}
+.hosting-ai-capabilities span{padding:6px 9px;border:1px solid #303030;border-radius:20px;color:#aaa;font-size:10px}
+.hosting-ai-form textarea{flex:1;min-width:0;min-height:76px;padding:11px;border:1px solid #333;border-radius:9px;background:#090909;color:#eee;font-size:12px;line-height:1.5;resize:vertical}
+.hosting-ai-form button{align-self:flex-end;flex:0 0 40px;height:40px}
+.hosting-ai-module>small,.hosting-vars-module>small{display:block;margin-top:10px;color:#777;font-size:10px;line-height:1.5}
+.hosting-vars-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+@media(max-width:600px){.hosting-files-top{flex-direction:column}.hosting-files-top>button{width:100%}.hosting-file-toolbar button{flex:1}}
+
 .hosting-tabs{display:flex;align-items:center;gap:5px;max-width:100%;overflow-x:auto;margin:18px 0 13px;padding:5px;border:1px solid #2d2d2d;border-radius:11px;background:#101010;scrollbar-width:thin}
 .hosting-tabs button{flex:0 0 auto;min-height:38px;padding:0 15px;border:1px solid transparent;border-radius:8px;background:transparent;color:#999;font-size:12px;white-space:nowrap;cursor:pointer}
 .hosting-tabs button:hover{color:#fff;background:#1b1b1b}
