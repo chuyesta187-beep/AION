@@ -11,11 +11,6 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const messages = Array.isArray(body.messages) ? body.messages : [];
-    const hasImages = messages.some((message: any) =>
-      message.role === "user" && Array.isArray(message.content) &&
-      message.content.some((part: any) => part.type === "image_url" && typeof part.image_url?.url === "string")
-    );
-
     const safeMessages = messages
       .filter((message: any) =>
         (message.role === "user" || message.role === "assistant") &&
@@ -35,6 +30,37 @@ export async function POST(request: NextRequest) {
           .slice(0, 4);
         return { role: message.role, content: parts };
       });
+
+    // Limita el historial enviado a Groq para respetar el presupuesto de tokens por minuto.
+    let remainingTextChars = 5200;
+    let keptImage = false;
+    const compactMessages = safeMessages.slice(-8).reverse().map((message: any) => {
+      if (typeof message.content === "string") {
+        const content = message.content.slice(-remainingTextChars);
+        remainingTextChars = Math.max(0, remainingTextChars - content.length);
+        return { ...message, content };
+      }
+
+      const parts = message.content.filter((part: any) => {
+        if (part.type === "image_url") {
+          if (keptImage) return false;
+          keptImage = true;
+          return true;
+        }
+        return true;
+      }).map((part: any) => {
+        if (part.type !== "text") return part;
+        const text = part.text.slice(-remainingTextChars);
+        remainingTextChars = Math.max(0, remainingTextChars - text.length);
+        return { ...part, text };
+      }).filter((part: any) => part.type !== "text" || part.text.length > 0);
+      return { ...message, content: parts };
+    }).reverse();
+
+    const hasImages = compactMessages.some((message: any) =>
+      Array.isArray(message.content) &&
+      message.content.some((part: any) => part.type === "image_url")
+    );
 
     if (!safeMessages.length) {
       return NextResponse.json({ error: "Escribe un mensaje para comenzar." }, { status: 400 });
@@ -72,7 +98,7 @@ IDENTIDAD
 - No afirmes ser ChatGPT ni representar a OpenAI.
 - Mantén una identidad consistente y prioriza siempre la utilidad, exactitud y comprensión del usuario.`,
           },
-          ...safeMessages,
+          ...compactMessages,
         ],
         temperature: 0.7,
         max_tokens: 900,
