@@ -567,3 +567,29 @@ button, textarea { font: inherit; }
   filter:drop-shadow(0 3px 5px rgba(255,255,255,.18));
 }
 .sidebar-empty .aion-emoji { width:25px; height:25px; flex-basis:25px; }
+
+
+/* Iconografía vectorial propia para cada opción real del menú AION. */
+.aion-menu-icon {
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  fill: none;
+  stroke: #d7d7d7;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .18s ease, stroke .18s ease, filter .18s ease;
+}
+.sidebar-new-chat .aion-menu-icon { width: 25px; height: 25px; flex-basis: 25px; }
+.sidebar-search .aion-menu-icon { width: 21px; height: 21px; flex-basis: 21px; }
+.sidebar-item:hover .aion-menu-icon,
+.sidebar-new-chat:hover .aion-menu-icon,
+.sidebar-history-item:hover .aion-menu-icon {
+  stroke: #fff;
+  transform: translateY(-1px) scale(1.07);
+  filter: drop-shadow(0 0 5px rgba(255,255,255,.2));
+}
+.sidebar-history-item .aion-menu-icon { width: 17px; height: 17px; flex: 0 0 17px; opacity: .68; }
+.sidebar-profile-menu .aion-menu-icon { width: 19px; height: 19px; flex: 0 0 19px; }
+.sidebar-profile-menu { display: grid; place-items: center; }
