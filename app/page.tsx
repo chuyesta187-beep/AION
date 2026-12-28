@@ -81,6 +81,7 @@ export default function Home() {
   const [hostingNotice, setHostingNotice] = useState("");
   const [hostingStage, setHostingStage] = useState("form");
   const [hostingStatus, setHostingStatus] = useState("Detenido");
+  const [hostingServerId, setHostingServerId] = useState<string | null>(null);
   const [hostingLogs, setHostingLogs] = useState(["[AION] Panel preparado.", "[AION] Esperando conexión con Pterodactyl."]);
   const [hostingAiInput, setHostingAiInput] = useState("");
   const [hostingAiReply, setHostingAiReply] = useState("");
@@ -100,28 +101,82 @@ export default function Home() {
   const hostingUploadRef = useRef<HTMLInputElement>(null);
   const hostingAiHistoryRef = useRef<Array<{role:"user"|"assistant";content:string}>>([]);
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem("aion-hosting-files-v2");
-      if (saved) {
-        const parsed = JSON.parse(saved) as HostingFile[];
-        if (Array.isArray(parsed) && parsed.every(file => typeof file.path === "string")) {
-          setHostingLocalFiles(parsed);
-          const first = parsed.find(file => !file.isDirectory);
-          if (first) { setHostingSelectedPath(first.path); setHostingEditorContent(first.content || ""); }
+    if (!hostingOpen || !userId) return;
+    let cancelled = false;
+    const client = createClient();
+    if (!client) return;
+    async function loadHostingServer() {
+      const { data: server, error } = await client.from("aion_hosting_servers")
+        .select("id,name,server_type,technology,status")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (cancelled) return;
+      if (error) { setHostingNotice("No se pudo cargar tu servidor: " + error.message); return; }
+      if (!server) { setHostingServerId(null); setHostingStage("form"); return; }
+      setHostingServerId(server.id);
+      setHostingName(server.name);
+      setHostingType(server.server_type);
+      setHostingTech(server.technology);
+      setHostingStatus(server.status);
+      setHostingStage("panel");
+      const { data: logs } = await client.from("aion_hosting_logs").select("message")
+        .eq("server_id", server.id).order("created_at", { ascending: true }).limit(100);
+      if (!cancelled && logs?.length) setHostingLogs(logs.map(item => item.message));
+      const { data: storedFiles } = await client.from("aion_hosting_files")
+        .select("path,name,size,kind,is_directory,storage_path")
+        .eq("server_id", server.id).order("path");
+      if (!storedFiles || cancelled) return;
+      const restored: HostingFile[] = await Promise.all(storedFiles.map(async (item: any) => {
+        let content = "";
+        if (!item.is_directory && item.storage_path && !/^\.env($|\.)/i.test(item.name)) {
+          const { data: blob } = await client.storage.from("aion-hosting-files").download(item.storage_path);
+          if (blob && /\.(js|jsx|ts|tsx|json|html|css|txt|md|py|yml|yaml|xml|sh|toml)$/i.test(item.name)) {
+            try { content = await blob.text(); } catch {}
+          }
         }
+        return { path: item.path, name: item.name, size: Number(item.size || 0), kind: item.kind, content, isDirectory: item.is_directory };
+      }));
+      if (!cancelled && restored.length) {
+        setHostingLocalFiles(restored);
+        const first = restored.find(file => !file.isDirectory);
+        if (first) { setHostingSelectedPath(first.path); setHostingEditorContent(first.content); }
       }
-    } catch {}
-  }, []);
+    }
+    void loadHostingServer();
+    return () => { cancelled = true; };
+  }, [hostingOpen, userId]);
 
   useEffect(() => {
-    if (!hostingOpen || hostingStage !== "panel") return;
-    setHostingSaveState("Guardando…");
-    const timer = window.setTimeout(() => {
-      try { window.localStorage.setItem("aion-hosting-files-v2", JSON.stringify(hostingLocalFiles)); setHostingSaveState("Guardado automáticamente"); }
-      catch { setHostingSaveState("No se pudo guardar en este dispositivo"); }
-    }, 650);
+    if (!hostingOpen || hostingStage !== "panel" || !hostingServerId || !userId) return;
+    setHostingSaveState("Guardando en Supabase…");
+    const timer = window.setTimeout(async () => {
+      const client = createClient();
+      if (!client) return;
+      try {
+        for (const file of hostingLocalFiles) {
+          const path = file.path.replace(/\\/g, "/").replace(/^\/+/, "");
+          if (!path || path.split("/").includes("..") || /^\.env($|\.)/i.test(file.name)) continue;
+          const storagePath = userId + "/" + hostingServerId + "/" + path;
+          if (!file.isDirectory && (file.content !== "" || file.size === 0)) {
+            const { error: uploadError } = await client.storage.from("aion-hosting-files")
+              .upload(storagePath, new Blob([file.content], { type: "text/plain;charset=utf-8" }), { upsert: true });
+            if (uploadError) throw uploadError;
+          }
+          const { error } = await client.from("aion_hosting_files").upsert({
+            server_id: hostingServerId, user_id: userId, path, name: file.name,
+            size: file.size, kind: file.kind, is_directory: file.isDirectory,
+            storage_path: file.isDirectory || /^\.env($|\.)/i.test(file.name) ? null : storagePath,
+            updated_at: new Date().toISOString()
+          }, { onConflict: "server_id,path" });
+          if (error) throw error;
+        }
+        setHostingSaveState("Guardado en Supabase");
+      } catch (error) {
+        setHostingSaveState(error instanceof Error ? "Error al guardar: " + error.message : "No se pudo guardar en Supabase");
+      }
+    }, 700);
     return () => window.clearTimeout(timer);
-  }, [hostingLocalFiles, hostingOpen, hostingStage]);
+  }, [hostingLocalFiles, hostingOpen, hostingStage, hostingServerId, userId]);
 
   function openHostingFile(file: HostingFile) {
     if (file.isDirectory) {
@@ -178,6 +233,47 @@ export default function Home() {
       setHostingAiReply(changes.length ? reply + "\n\nSe prepararon " + changes.length + " archivo(s). Revisa el editor; se guardarán automáticamente en este dispositivo." : reply);
       hostingAiHistoryRef.current = [...hostingAiHistoryRef.current, { role: "user", content: requestText }, { role: "assistant", content: reply }].slice(-8);
     } catch (error) { setHostingAiReply(error instanceof Error ? error.message : "No se pudo conectar con AION."); }
+  }
+
+  async function appendHostingLog(message: string, logType = "activity") {
+    setHostingLogs(current => [...current, message].slice(-200));
+    if (!supabase || !hostingServerId || !userId) return;
+    const { error } = await supabase.from("aion_hosting_logs").insert({
+      server_id: hostingServerId, user_id: userId, message, log_type: logType
+    });
+    if (error) setHostingFileNotice("No se pudo guardar el registro: " + error.message);
+  }
+
+  async function createHostingServer() {
+    if (!supabase || !userId) {
+      setHostingNotice("Inicia sesión para crear tu servidor.");
+      return;
+    }
+    const { data: existing, error: lookupError } = await supabase.from("aion_hosting_servers")
+      .select("id,name,server_type,technology,status").eq("user_id", userId).maybeSingle();
+    if (lookupError) { setHostingNotice("No se pudo comprobar tu cuenta: " + lookupError.message); return; }
+    if (existing) {
+      setHostingServerId(existing.id); setHostingName(existing.name); setHostingType(existing.server_type);
+      setHostingTech(existing.technology); setHostingStatus(existing.status); setHostingStage("panel");
+      setHostingNotice("Tu cuenta ya tiene un servidor. Abrimos el que ya existe.");
+      return;
+    }
+    const { data: created, error } = await supabase.from("aion_hosting_servers").insert({
+      user_id: userId, name: hostingName.trim(), server_type: hostingType, technology: hostingTech, status: "Detenido"
+    }).select("id").single();
+    if (error || !created) {
+      setHostingNotice(error?.code === "23505" ? "Ya existe un servidor en esta cuenta." : "No se pudo crear el servidor: " + (error?.message || "error desconocido"));
+      return;
+    }
+    setHostingServerId(created.id);
+    setHostingStatus("Detenido");
+    setHostingStage("installing");
+    const initialLogs = ["[AION] Servidor creado y guardado en Supabase.", "[AION] Panel preparado. Pterodactyl todavía no está conectado."];
+    setHostingLogs(initialLogs);
+    for (const message of initialLogs) {
+      await supabase.from("aion_hosting_logs").insert({ server_id: created.id, user_id: userId, message, log_type: "system" });
+    }
+    window.setTimeout(() => setHostingStage("panel"), 1800);
   }
 
   const [input, setInput] = useState("");
@@ -760,9 +856,9 @@ export default function Home() {
               <button className="hosting-back" type="button" onClick={()=>{setHostingStage("form");setHostingType(null);}}>← Hosting</button>
               <div className="hosting-server-heading"><div><span className="hosting-kicker">AION SERVER</span><h2>{hostingName || "Mi servidor"}</h2><p>{hostingTech} · 520 MB RAM · 100% CPU</p></div><span>{hostingStatus}</span></div>
               <div className="hosting-controls">
-                <button type="button" onClick={()=>{setHostingStatus("En línea");setHostingLogs(v=>[...v,"[AION] Inicio solicitado (demostración)."]);}}>▶ Iniciar</button>
-                <button type="button" onClick={()=>{setHostingStatus("Detenido");setHostingLogs(v=>[...v,"[AION] Detención solicitada (demostración)."]);}}>■ Detener</button>
-                <button type="button" onClick={()=>{setHostingStatus("Detenido");setHostingLogs(v=>[...v,"[AION] Reinicio solicitado (demostración)."]);}}>↻ Reiniciar</button>
+                <button type="button" onClick={async()=>{setHostingStatus("En línea");if(supabase&&hostingServerId)await supabase.from("aion_hosting_servers").update({status:"En línea",updated_at:new Date().toISOString()}).eq("id",hostingServerId);void appendHostingLog("[AION] Inicio solicitado (demostración).");}}>▶ Iniciar</button>
+                <button type="button" onClick={async()=>{setHostingStatus("Detenido");if(supabase&&hostingServerId)await supabase.from("aion_hosting_servers").update({status:"Detenido",updated_at:new Date().toISOString()}).eq("id",hostingServerId);void appendHostingLog("[AION] Detención solicitada (demostración).");}}>■ Detener</button>
+                <button type="button" onClick={async()=>{setHostingStatus("Detenido");if(supabase&&hostingServerId)await supabase.from("aion_hosting_servers").update({status:"Detenido",updated_at:new Date().toISOString()}).eq("id",hostingServerId);void appendHostingLog("[AION] Reinicio solicitado (demostración).");}}>↻ Reiniciar</button>
               </div>
               <nav className="hosting-tabs" aria-label="Secciones del servidor">
                 {([{id:"console",label:"Consola"},{id:"files",label:"Files"},{id:"variables",label:"Variables"},{id:"activity",label:"Actividad"},{id:"ai",label:"IA"},{id:"settings",label:"Configuración"}] as const).map(tab=>(
@@ -804,7 +900,7 @@ export default function Home() {
                 <h2>{hostingType === "bot" ? "Configura tu bot" : "Configura tu web"}</h2>
                 <p>{hostingType === "bot" ? "Cuéntanos lo básico sobre tu bot de Discord." : "Indica el nombre y la tecnología de tu proyecto web."}</p>
               </div>
-              <form className="hosting-form" onSubmit={(event) => { event.preventDefault(); setHostingStage("installing"); window.setTimeout(() => { setHostingStage("panel"); setHostingLogs(v => [...v, "[AION] Panel visual preparado.", "[AION] Pterodactyl aún no está conectado."]); }, 2500); }}>
+              <form className="hosting-form" onSubmit={(event) => { event.preventDefault(); void createHostingServer(); }}>
                 <label htmlFor="hosting-project-name">Nombre del {hostingType === "bot" ? "bot" : "proyecto"}</label>
                 <input id="hosting-project-name" value={hostingName} onChange={(event) => { setHostingName(event.target.value); setHostingNotice(""); }} placeholder={hostingType === "bot" ? "Ej. Mi bot de Discord" : "Ej. Mi página web"} maxLength={50} required />
                 <label htmlFor="hosting-project-tech">{hostingType === "bot" ? "Lenguaje / entorno" : "Tecnología web"}</label>
