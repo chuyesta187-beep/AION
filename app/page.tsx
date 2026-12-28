@@ -233,21 +233,20 @@ export default function Home() {
         .eq("user_id", userId)
         .maybeSingle();
       if (cancelled) return;
-      if (error) { setHostingNotice("No se pudo cargar tu servidor: " + error.message); return; }
+      if (error) { setHostingNotice("No se pudo cargar tu servidor: " + error.message); setHostingStage("form"); return; }
       if (!server) { setHostingServerId(null); setHostingStage("form"); return; }
       setHostingServerId(server.id);
       setHostingName(server.name);
       setHostingType(server.server_type);
       setHostingTech(server.technology);
       setHostingStatus(server.status);
-      setHostingStage("panel");
       const { data: logs } = await client.from("aion_hosting_logs").select("message")
         .eq("server_id", server.id).order("created_at", { ascending: true }).limit(100);
       if (!cancelled && logs?.length) setHostingLogs(logs.map(item => item.message));
       const { data: storedFiles } = await client.from("aion_hosting_files")
         .select("path,name,size,kind,is_directory,storage_path")
         .eq("server_id", server.id).order("path");
-      if (!storedFiles || cancelled) return;
+      if (!storedFiles || cancelled) { if (!cancelled) setHostingStage("panel"); return; }
       const restored: HostingFile[] = await Promise.all(storedFiles.map(async (item: any) => {
         let content = "";
         if (!item.is_directory && item.storage_path && !/^\.env($|\.)/i.test(item.name)) {
@@ -263,6 +262,7 @@ export default function Home() {
         const first = restored.find(file => !file.isDirectory);
         if (first) { setHostingSelectedPath(first.path); setHostingEditorContent(first.content); }
       }
+      if (!cancelled) setHostingStage("panel");
     }
     void loadHostingServer();
     return () => { cancelled = true; };
