@@ -65,9 +65,10 @@ export default function Home() {
       setActiveConversationId(null);
       return;
     }
+    const client = supabase;
     let cancelled = false;
     async function loadConversations() {
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from("aion_conversations")
         .select("id,title,updated_at")
         .eq("user_id", userId)
