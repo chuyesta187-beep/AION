@@ -42,6 +42,9 @@ button, textarea { font: inherit; }
 .composer textarea::placeholder { color: #777; }
 .composer button { display: grid; place-items: center; border: 0; cursor: pointer; }
 .composer .send-button { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 12px; background: #fff; color: #000; transition: transform .18s ease, background .18s ease; }
+.composer .send-button.is-stop { background: #2878f0; color: #fff; }
+.composer .send-button.is-stop:hover { background: #1766dc; }
+.composer .send-button:disabled { opacity: .45; cursor: not-allowed; }
 .composer .attach-button { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%; background: transparent; color: #ddd; }
 .composer .attach-button:hover:not(:disabled) { background: #252525; color: #fff; }
 .composer .attach-button:disabled { opacity: .35; cursor: not-allowed; }
