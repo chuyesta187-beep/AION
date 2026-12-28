@@ -86,9 +86,100 @@ export default function Home() {
   const [hostingAiReply, setHostingAiReply] = useState("");
   const [hostingEnv, setHostingEnv] = useState("TOKEN=");
   const [hostingTab, setHostingTab] = useState<"console" | "files" | "variables" | "activity" | "ai" | "settings">("console");
-  const [hostingLocalFiles, setHostingLocalFiles] = useState<Array<{name:string;size:number;kind:string}>>([]);
+  type HostingFile = { path: string; name: string; size: number; kind: string; content: string; isDirectory: boolean };
+  const [hostingLocalFiles, setHostingLocalFiles] = useState<HostingFile[]>([
+    { path: "src", name: "src", size: 0, kind: "DIR", content: "", isDirectory: true },
+    { path: "index.js", name: "index.js", size: 0, kind: "JS", content: '// Archivo principal\\nconsole.log("AION Hosting listo");\\n', isDirectory: false },
+    { path: "package.json", name: "package.json", size: 0, kind: "JSON", content: '{\\n  "name": "mi-proyecto",\\n  "version": "1.0.0",\\n  "scripts": { "start": "node index.js" }\\n}\\n', isDirectory: false },
+  ]);
+  const [hostingSelectedPath, setHostingSelectedPath] = useState("index.js");
+  const [hostingEditorContent, setHostingEditorContent] = useState('// Archivo principal\\nconsole.log("AION Hosting listo");\\n');
+  const [hostingSaveState, setHostingSaveState] = useState("Guardado");
+  const [hostingExpandedFolders, setHostingExpandedFolders] = useState<string[]>(["src"]);
   const [hostingFileNotice, setHostingFileNotice] = useState("");
   const hostingUploadRef = useRef<HTMLInputElement>(null);
+  const hostingAiHistoryRef = useRef<Array<{role:"user"|"assistant";content:string}>>([]);
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("aion-hosting-files-v2");
+      if (saved) {
+        const parsed = JSON.parse(saved) as HostingFile[];
+        if (Array.isArray(parsed) && parsed.every(file => typeof file.path === "string")) {
+          setHostingLocalFiles(parsed);
+          const first = parsed.find(file => !file.isDirectory);
+          if (first) { setHostingSelectedPath(first.path); setHostingEditorContent(first.content || ""); }
+        }
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (!hostingOpen || hostingStage !== "panel") return;
+    setHostingSaveState("Guardando…");
+    const timer = window.setTimeout(() => {
+      try { window.localStorage.setItem("aion-hosting-files-v2", JSON.stringify(hostingLocalFiles)); setHostingSaveState("Guardado automáticamente"); }
+      catch { setHostingSaveState("No se pudo guardar en este dispositivo"); }
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [hostingLocalFiles, hostingOpen, hostingStage]);
+
+  function openHostingFile(file: HostingFile) {
+    if (file.isDirectory) {
+      setHostingExpandedFolders(current => current.includes(file.path) ? current.filter(path => path !== file.path) : [...current, file.path]);
+      return;
+    }
+    setHostingSelectedPath(file.path);
+    setHostingEditorContent(file.content || "");
+    setHostingTab("files");
+  }
+
+  function updateHostingEditor(value: string) {
+    setHostingEditorContent(value);
+    setHostingSaveState("Cambios pendientes…");
+    setHostingLocalFiles(current => current.map(file => file.path === hostingSelectedPath ? { ...file, content: value, size: new Blob([value]).size } : file));
+  }
+
+  async function askHostingAI(prompt: string) {
+    const requestText = prompt.trim();
+    if (!requestText) return;
+    setHostingAiInput("");
+    setHostingAiReply("AION está analizando tu proyecto…");
+    try {
+      const response = await fetch("/api/hosting-ai", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: requestText, projectType: hostingType === "bot" ? "Bot" : "Web", technology: hostingTech,
+          files: hostingLocalFiles.filter(file => !file.isDirectory).map(file => ({ path: file.path, content: file.content.slice(0, 10000) })),
+          history: hostingAiHistoryRef.current.slice(-6) }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "No se pudo completar la solicitud.");
+      const changes = Array.isArray(data.files) ? data.files as Array<{path:string;content:string}> : [];
+      if (changes.length) {
+        const next = [...hostingLocalFiles];
+        for (const change of changes) {
+          if (!change || typeof change.path !== "string" || typeof change.content !== "string" || change.path.startsWith("/") || change.path.split("/").includes("..")) continue;
+          const path = change.path.replace(/^\.\//, "").trim();
+          if (!path || path.length > 180) continue;
+          const name = path.split("/").pop() || path;
+          const entry: HostingFile = { path, name, size: new Blob([change.content]).size, kind: name.split(".").pop()?.toUpperCase() || "FILE", content: change.content, isDirectory: false };
+          const index = next.findIndex(file => file.path === path);
+          if (index >= 0) next[index] = entry; else next.push(entry);
+          const parts = path.split("/");
+          for (let i = 1; i < parts.length; i++) {
+            const folderPath = parts.slice(0, i).join("/");
+            if (!next.some(file => file.path === folderPath)) next.push({ path: folderPath, name: parts[i-1], size: 0, kind: "DIR", content: "", isDirectory: true });
+          }
+        }
+        setHostingLocalFiles(next);
+        const first = changes.find(change => typeof change?.path === "string" && typeof change?.content === "string");
+        if (first) { setHostingSelectedPath(first.path); setHostingEditorContent(first.content); setHostingTab("files"); }
+      }
+      const reply = typeof data.reply === "string" ? data.reply : "Cambios preparados.";
+      setHostingAiReply(changes.length ? reply + "\\n\\nSe prepararon " + changes.length + " archivo(s). Revisa el editor; se guardarán automáticamente en este dispositivo." : reply);
+      hostingAiHistoryRef.current = [...hostingAiHistoryRef.current, { role: "user", content: requestText }, { role: "assistant", content: reply }].slice(-8);
+    } catch (error) { setHostingAiReply(error instanceof Error ? error.message : "No se pudo conectar con AION."); }
+  }
+
   const [input, setInput] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [loading, setLoading] = useState(false);
@@ -681,18 +772,18 @@ export default function Home() {
               <div className="hosting-tab-content">
                 {hostingTab==="console" && <section className="hosting-module"><div className="hosting-module-title"><h3>Consola</h3><span>{hostingStatus}</span></div><div className="hosting-console">{hostingLogs.map((line,i)=><p key={i}>{line}</p>)}</div><small>La consola en vivo estará disponible al conectar el servidor de ejecución.</small></section>}
                 {hostingTab==="files" && <section className="hosting-module hosting-files-module">
-                  <div className="hosting-files-top"><div><h3>Explorador de archivos</h3><p>Sube archivos sueltos, varios archivos o un paquete ZIP. También podrás crear carpetas y editar código.</p></div><button type="button" onClick={()=>hostingUploadRef.current?.click()}>＋ Subir archivos</button><input ref={hostingUploadRef} type="file" multiple className="hosting-hidden-input" onChange={e=>{const picked=Array.from(e.target.files||[]);setHostingLocalFiles(old=>[...old,...picked.map(file=>({name:file.name,size:file.size,kind:file.name.toLowerCase().endsWith(".zip")?"ZIP":file.name.split(".").pop()?.toUpperCase()||"FILE"}))]);setHostingFileNotice(picked.length+" archivo(s) añadido(s) a la vista previa.");e.currentTarget.value="";}}/></div>
-                  <div className="hosting-file-toolbar"><button type="button" onClick={()=>{const name=window.prompt("Nombre del nuevo archivo (ej. index.js):");if(name?.trim()){setHostingLocalFiles(old=>[...old,{name:name.trim(),size:0,kind:name.split(".").pop()?.toUpperCase()||"FILE"}]);setHostingFileNotice("Archivo creado en la vista previa: "+name.trim());}}}>＋ Nuevo archivo</button><button type="button" onClick={()=>{const name=window.prompt("Nombre de la carpeta:");if(name?.trim()){setHostingLocalFiles(old=>[...old,{name:name.trim()+"/",size:0,kind:"DIR"}]);setHostingFileNotice("Carpeta creada en la vista previa.");}}}>＋ Nueva carpeta</button><span>{hostingLocalFiles.length} elementos</span></div>
-                  <div className="hosting-file-list"><div><span>JS</span><strong>index.js</strong><small>Archivo principal · ejemplo</small></div><div><span>JSON</span><strong>package.json</strong><small>Configuración · ejemplo</small></div>{hostingLocalFiles.map((file,index)=><div key={file.name+"-"+index}><span>{file.kind}</span><strong>{file.name}</strong><small>{file.size?(file.size/1024).toFixed(1)+" KB":"Elemento local"}</small></div>)}</div>
+                  <div className="hosting-files-top"><div><h3>Explorador de archivos</h3><p>Sube archivos sueltos, varios archivos o un paquete ZIP. También podrás crear carpetas y editar código.</p></div><button type="button" onClick={()=>hostingUploadRef.current?.click()}>＋ Subir archivos</button><input ref={hostingUploadRef} type="file" multiple className="hosting-hidden-input" onChange={async e=>{const picked=Array.from(e.target.files||[]);const added:HostingFile[]=[];for(const file of picked){const path=(file as any).webkitRelativePath||file.name;const isText=/\\.(js|jsx|ts|tsx|json|html|css|txt|md|py|yml|yaml|xml|sh|env|toml)$/i.test(file.name)||file.type.startsWith("text/");let content="";if(isText&&file.size<1048576){try{content=await file.text();}catch{content="";}}added.push({path,name:file.name,size:file.size,kind:file.name.toLowerCase().endsWith(".zip")?"ZIP":file.name.split(".").pop()?.toUpperCase()||"FILE",content,isDirectory:false});const parts=path.split("/");for(let i=1;i<parts.length;i++){const folderPath=parts.slice(0,i).join("/");if(!hostingLocalFiles.some(item=>item.path===folderPath)&&!added.some(item=>item.path===folderPath))added.push({path:folderPath,name:parts[i-1],size:0,kind:"DIR",content:"",isDirectory:true});}}setHostingLocalFiles(old=>[...old.filter(item=>!added.some(file=>file.path===item.path)),...added]);setHostingFileNotice(picked.length+" archivo(s) añadido(s). Los archivos de texto se pueden abrir para editarlos.");e.currentTarget.value="";}}/></div>
+                  <div className="hosting-file-toolbar"><button type="button" onClick={()=>{const name=window.prompt("Ruta del archivo (ej. src/index.js):");if(name?.trim()){const path=name.trim().replace(/^\\/+|\\\\/g,"");if(path.split("/").includes(".."))return;const file:HostingFile={path,name:path.split("/").pop()||path,size:0,kind:path.split(".").pop()?.toUpperCase()||"FILE",content:"",isDirectory:false};setHostingLocalFiles(old=>[...old.filter(item=>item.path!==path),file]);setHostingSelectedPath(path);setHostingEditorContent("");setHostingFileNotice("Archivo creado: "+path);}}}>＋ Nuevo archivo</button><button type="button" onClick={()=>{const name=window.prompt("Ruta de la carpeta (ej. src/commands):");if(name?.trim()){const path=name.trim().replace(/^\\/+|\\\\/g,"").replace(/\\/+$/,"");if(path.split("/").includes(".."))return;setHostingLocalFiles(old=>old.some(item=>item.path===path)?old:[...old,{path,name:path.split("/").pop()||path,size:0,kind:"DIR",content:"",isDirectory:true}]);setHostingExpandedFolders(old=>[...old,path]);setHostingFileNotice("Carpeta creada: "+path);}}}>＋ Nueva carpeta</button><span>{hostingLocalFiles.length} elementos · {hostingSaveState}</span></div>
+                  <div className="hosting-file-workspace"><div className="hosting-file-tree"><strong>ARCHIVOS DEL PROYECTO</strong>{hostingLocalFiles.map((file,index)=>{const depth=file.path.split("/").length-1;const parent=file.path.split("/").slice(0,-1).join("/");const visible=!parent||hostingExpandedFolders.includes(parent);if(!visible)return null;return <button key={file.path+"-"+index} type="button" className={hostingSelectedPath===file.path?"selected":""} style={{paddingLeft:12+depth*14}} onClick={()=>openHostingFile(file)}><span>{file.isDirectory?(hostingExpandedFolders.includes(file.path)?"▾":"▸"):file.kind.slice(0,4)}</span>{file.name}</button>;})}</div><div className="hosting-file-editor"><div className="hosting-editor-head"><strong>{hostingSelectedPath||"Selecciona un archivo"}</strong><span>{hostingSaveState}</span></div>{hostingLocalFiles.find(file=>file.path===hostingSelectedPath)?.isDirectory?<p className="hosting-editor-empty">Carpeta abierta. Selecciona un archivo para editarlo.</p>:hostingSelectedPath?<textarea spellCheck={false} value={hostingEditorContent} onChange={e=>updateHostingEditor(e.target.value)} placeholder="Escribe el contenido del archivo…"/>:<p className="hosting-editor-empty">Selecciona un archivo del explorador para comenzar.</p>}</div></div>
                   {hostingFileNotice && <p className="hosting-tab-note" role="status">{hostingFileNotice}</p>}
                   <p className="hosting-tab-note">Esta vista previa registra los elementos seleccionados en tu navegador. La transferencia al servidor y la edición persistente se habilitarán al conectar Pterodactyl.</p>
                 </section>}
                 {hostingTab==="variables" && <section className="hosting-module hosting-vars-module"><h3>Variables de entorno</h3><p>Administra claves y valores que tu aplicación necesita. Los secretos deben mantenerse privados.</p><textarea className="hosting-env-editor" value={hostingEnv} onChange={e=>setHostingEnv(e.target.value)} spellCheck={false}/><div className="hosting-vars-actions"><button type="button" onClick={()=>setHostingEnv(value=>value.trimEnd()+"\nNUEVA_VARIABLE=")}>＋ Añadir variable</button><button type="button" onClick={()=>setHostingAiReply("Prepara las variables necesarias para "+(hostingType==="bot"?"un bot "+hostingTech:"una web "+hostingTech)+". Indica los nombres y explica cuáles son secretos; no inventes valores.")}>Pedir variables a la IA</button></div><small>Editor local de demostración. Guardar o inyectar variables al proceso se habilitará con el servidor conectado. No pegues secretos reales aquí todavía.</small></section>}
                 {hostingTab==="activity" && <section className="hosting-module"><h3>Actividad y logs</h3><div className="hosting-console">{hostingLogs.map((line,i)=><p key={i}>{line}</p>)}</div><small>Historial de eventos de esta vista previa.</small></section>}
-                {hostingTab==="ai" && <section className="hosting-module hosting-ai-module"><div className="hosting-ai-heading"><div><h3>Asistente IA de AION</h3><p>Describe lo que necesitas y prepara cambios para tu proyecto.</p></div><span>AI</span></div><div className="hosting-ai-capabilities"><span>Crear archivos</span><span>Editar código</span><span>Organizar carpetas</span><span>Preparar variables</span></div><div className="hosting-ai-reply">{hostingAiReply || "¡Hola! Puedo ayudarte a planear la estructura de tu bot o web, proponer archivos y preparar variables de entorno. La creación y escritura directa en el servidor se habilitarán al conectar el motor IA con Pterodactyl."}</div><form className="hosting-ai-form" onSubmit={e=>{e.preventDefault();if(!hostingAiInput.trim())return;setHostingAiReply("Solicitud preparada: "+hostingAiInput.trim()+". La generación real de archivos y la aplicación de cambios requieren conectar el motor IA y el almacenamiento del servidor.");setHostingAiInput("");}}><textarea value={hostingAiInput} onChange={e=>setHostingAiInput(e.target.value)} placeholder="Ej. Crea un bot de Discord con comandos slash, un archivo index.js y package.json…"/><button type="submit" aria-label="Enviar solicitud IA">↑</button></form><small>Antes de aplicar cambios reales, AION mostrará los archivos que va a crear o modificar para que puedas revisarlos.</small></section>}
+                {hostingTab==="ai" && <section className="hosting-module hosting-ai-module"><div className="hosting-ai-heading"><div><h3>Asistente IA de AION</h3><p>Describe lo que necesitas y prepara cambios para tu proyecto.</p></div><span>AI</span></div><div className="hosting-ai-capabilities"><span>Crear archivos</span><span>Editar código</span><span>Organizar carpetas</span><span>Preparar variables</span></div><div className="hosting-ai-reply">{hostingAiReply || "¡Hola! Puedo ayudarte a planear la estructura de tu bot o web, proponer archivos y preparar variables de entorno. La creación y escritura directa en el servidor se habilitarán al conectar el motor IA con Pterodactyl."}</div><form className="hosting-ai-form" onSubmit={e=>{e.preventDefault();void askHostingAI(hostingAiInput);}}><textarea value={hostingAiInput} onChange={e=>setHostingAiInput(e.target.value)} placeholder="Pide crear un bot, corregir un error o modificar archivos…"/><button type="submit" aria-label="Enviar solicitud IA">↑</button></form><small>Antes de aplicar cambios reales, AION mostrará los archivos que va a crear o modificar para que puedas revisarlos.</small></section>}
                 {hostingTab==="settings" && <section className="hosting-module"><h3>Configuración</h3><div className="hosting-settings-row"><span>Nombre</span><strong>{hostingName || "Mi servidor"}</strong></div><div className="hosting-settings-row"><span>Tipo</span><strong>{hostingType==="bot"?"Bot":"Web"}</strong></div><div className="hosting-settings-row"><span>Tecnología</span><strong>{hostingTech}</strong></div><div className="hosting-settings-row"><span>Recursos previstos</span><strong>520 MB RAM · 100% CPU</strong></div><div className="hosting-settings-row"><span>Despliegue</span><strong>Subida de archivos ZIP</strong></div></section>}
               </div>
-              <p className="hosting-panel-disclaimer">Panel visual de demostración. Los controles y la consola todavía no ejecutan acciones reales; se conectarán al instalar Pterodactyl.</p>
+              <p className="hosting-panel-disclaimer">Editor y guardado local disponibles. La consola, el inicio del proceso y la sincronización con el servidor se activarán al conectar Pterodactyl.</p>
             </div>
           ) : !hostingType ? (
             <div className="hosting-grid">
