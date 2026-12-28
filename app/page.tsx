@@ -642,7 +642,7 @@ export default function Home() {
                       a({ href, children }: { href?: string; children?: React.ReactNode }) {
                         const safeHref = safeLinkHref(href);
                         if (!safeHref) return <span className="message-invalid-link">{children}</span>;
-                        const external = /^https?:\\/\\//i.test(safeHref);
+                        const external = /^https?:\/\//i.test(safeHref);
                         try { if (/\\.mp4$/i.test(new URL(safeHref, window.location.origin).pathname)) return <video className="generated-video" src={safeHref} controls playsInline preload="metadata" />; } catch { /* Enlace no reproducible. */ }
                         return <a href={safeHref} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer nofollow" : undefined}>{children}</a>;
                       },
