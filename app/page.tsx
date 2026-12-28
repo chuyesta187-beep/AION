@@ -109,19 +109,23 @@ export default function Home() {
   }
 
   async function saveMessage(conversationId: string, message: Message, ownerId: string | null = userId) {
-    if (!supabase || !ownerId) return;
+    if (!supabase) throw new Error("Supabase no está configurado.");
+    if (!ownerId) throw new Error("No hay una sesión iniciada; el mensaje no se puede guardar.");
     const safeAttachments = (message.attachments ?? []).map(({ name, type }) => ({ name, type }));
-    const { error } = await supabase.from("aion_messages").insert({
+    const { data, error } = await supabase.from("aion_messages").insert({
       conversation_id: conversationId,
       user_id: ownerId,
       role: message.role,
       content: message.content,
       attachments: safeAttachments,
-    });
-    if (error) {
-      console.error("No se pudo guardar un mensaje:", error.message);
-      setHistoryError(`No se pudo guardar el mensaje: ${error.message}`);
+    }).select("id").single();
+    if (error || !data?.id) {
+      const detail = error?.message || "Supabase no confirmó el guardado.";
+      console.error("No se pudo guardar un mensaje:", detail);
+      setHistoryError(`No se pudo guardar el mensaje: ${detail}`);
+      throw new Error(detail);
     }
+    return data.id as string;
   }
 
   async function createProject() {
@@ -317,7 +321,14 @@ export default function Home() {
           setHistoryError(`No se pudo crear el chat: ${createError?.message || "error desconocido"}`);
         }
       }
-      if (conversationId) await saveMessage(conversationId, next[next.length - 1], ownerId);
+      if (conversationId) {
+        try {
+          await saveMessage(conversationId, next[next.length - 1], ownerId);
+          setHistoryError("");
+        } catch {
+          // El error ya se muestra en la interfaz; se continúa para no perder la respuesta de AION.
+        }
+      }
     } else if (supabase && !ownerId) {
       setHistoryError("No se guardó: no hay una sesión de Supabase activa. Cierra sesión y vuelve a entrar con Google.");
     }
@@ -363,8 +374,15 @@ export default function Home() {
 
       const assistantMessage: Message = { role: "assistant", content: data.reply };
       setMessages([...next, assistantMessage]);
-      if (conversationId) await saveMessage(conversationId, assistantMessage, ownerId);
-      await saveGeneratedCode(assistantMessage.content, conversationId);
+      if (conversationId) {
+        try {
+          const assistantMessageId = await saveMessage(conversationId, assistantMessage, ownerId);
+          setHistoryError("");
+          await saveGeneratedCode(assistantMessage.content, conversationId, assistantMessageId);
+        } catch {
+          // Se conserva la respuesta en pantalla aunque falle la persistencia.
+        }
+      }
       if (conversationId && supabase && userId) {
         const { data: updated } = await supabase
           .from("aion_conversations")
