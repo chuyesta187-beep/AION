@@ -22,6 +22,7 @@ export default function Home() {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [historyError, setHistoryError] = useState("");
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState("");
@@ -70,7 +71,15 @@ export default function Home() {
         .select("id,title,updated_at")
         .eq("user_id", userId)
         .order("updated_at", { ascending: false });
-      if (!cancelled && !error) setConversations((data ?? []) as Conversation[]);
+      if (!cancelled) {
+        if (error) {
+          console.error("Error al cargar el historial AION:", error.message);
+          setHistoryError(`No se pudo cargar el historial: ${error.message}`);
+        } else {
+          setHistoryError("");
+          setConversations((data ?? []) as Conversation[]);
+        }
+      }
     }
     loadConversations();
     return () => { cancelled = true; };
@@ -107,7 +116,10 @@ export default function Home() {
       content: message.content,
       attachments: safeAttachments,
     });
-    if (error) console.error("No se pudo guardar un mensaje:", error.message);
+    if (error) {
+      console.error("No se pudo guardar un mensaje:", error.message);
+      setHistoryError(`No se pudo guardar el mensaje: ${error.message}`);
+    }
   }
 
   async function signInWithGoogle() {
@@ -223,6 +235,7 @@ export default function Home() {
           setConversations((current) => [created as Conversation, ...current]);
         } else {
           console.error("No se pudo crear la conversación:", createError?.message);
+          setHistoryError(`No se pudo crear el chat: ${createError?.message || "error desconocido"}`);
         }
       }
       if (conversationId) await saveMessage(conversationId, next[next.length - 1]);
@@ -353,6 +366,7 @@ export default function Home() {
                 </section>
                 <section className="sidebar-section sidebar-chats">
                   <div className="sidebar-heading"><span>RECIENTES</span><i /></div>
+                  {historyError && <div className="sidebar-empty" role="alert">{historyError}</div>}
                   {conversations.length > 0 ? conversations.map((conversation) => (
                     <button className="sidebar-history-item" type="button" key={conversation.id} onClick={() => openConversation(conversation.id)} aria-current={activeConversationId === conversation.id ? "page" : undefined}>
                       <span className="history-dot" />{conversation.title || "Conversación"}
