@@ -26,6 +26,20 @@ function cleanTextForSpeech(value: string) {
     .trim();
 }
 
+function safeLinkHref(href?: string) {
+  if (!href || /[\\u0000-\\u001f\\u007f]/.test(href)) return null;
+  try {
+    const parsed = new URL(href, window.location.origin);
+    if (["http:", "https:", "mailto:", "tel:"].includes(parsed.protocol)) {
+      if ((parsed.protocol === "http:" || parsed.protocol === "https:") && !parsed.hostname) return null;
+      return href;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 function CodeBlock({ code, language }: { code: string; language: string }) {
   const [copied, setCopied] = useState(false);
   async function copyCode() {
@@ -556,6 +570,12 @@ export default function Home() {
                 {message.role === "assistant" ? (
                   <div className="message-content">
                     <ReactMarkdown components={{
+                      a({ href, children }: { href?: string; children?: React.ReactNode }) {
+                        const safeHref = safeLinkHref(href);
+                        if (!safeHref) return <span className="message-invalid-link">{children}</span>;
+                        const external = /^https?:\\/\\//i.test(safeHref);
+                        return <a href={safeHref} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer nofollow" : undefined}>{children}</a>;
+                      },
                       pre({ children }: { children?: React.ReactNode }) {
                         const child = React.Children.toArray(children)[0];
                         if (React.isValidElement<{ children?: React.ReactNode; className?: string }>(child)) {
