@@ -155,7 +155,7 @@ export default function Home() {
     const { data: authData } = await supabase.auth.getUser();
     const ownerId = authData.user?.id;
     if (!ownerId) return;
-    const blocks = Array.from(reply.matchAll(/```([\\w+#.-]*)\\n([\\s\\S]*?)```/g));
+    const blocks = Array.from(reply.matchAll(/```([\w+#.-]*)\n([\s\S]*?)```/g));
     for (let index = 0; index < blocks.length; index++) {
       const language = blocks[index][1] || "text";
       const content = blocks[index][2].trim();
