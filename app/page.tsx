@@ -100,6 +100,18 @@ export default function Home() {
   const [hostingFileNotice, setHostingFileNotice] = useState("");
   const hostingUploadRef = useRef<HTMLInputElement>(null);
   const hostingAiHistoryRef = useRef<Array<{role:"user"|"assistant";content:string}>>([]);
+  useEffect(() => {
+    try {
+      const legacyFiles = window.localStorage.getItem("aion-hosting-files-v2");
+      if (!legacyFiles) return;
+      const parsed = JSON.parse(legacyFiles) as HostingFile[];
+      if (Array.isArray(parsed) && parsed.every(file => typeof file.path === "string")) {
+        setHostingLocalFiles(parsed);
+        const first = parsed.find(file => !file.isDirectory);
+        if (first) { setHostingSelectedPath(first.path); setHostingEditorContent(first.content || ""); }
+      }
+    } catch {}
+  }, []);
 
 
   function openHostingFile(file: HostingFile) {
