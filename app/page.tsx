@@ -364,7 +364,9 @@ export default function Home() {
         setConversations((current) => [created as Conversation, ...current]);
       }
 
-      await saveMessage(conversationId, userMessage, ownerId);
+      if (!conversationId) throw new Error("No se pudo identificar la conversación.");
+      const ensuredConversationId = conversationId;
+      await saveMessage(ensuredConversationId, userMessage, ownerId);
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -378,15 +380,15 @@ export default function Home() {
         : `[Vídeo generado por AION](${data.url})`;
       const assistantMessage: Message = { role: "assistant", content: resultText };
       setMessages((current) => [...current, assistantMessage]);
-      await saveMessage(conversationId, assistantMessage, ownerId);
+      await saveMessage(ensuredConversationId, assistantMessage, ownerId);
       const { data: updated } = await supabase
         .from("aion_conversations")
         .update({ updated_at: new Date().toISOString() })
-        .eq("id", conversationId)
+        .eq("id", ensuredConversationId)
         .eq("user_id", ownerId)
         .select("id,title,updated_at")
         .single();
-      if (updated) setConversations((current) => [updated as Conversation, ...current.filter((item) => item.id !== conversationId)]);
+      if (updated) setConversations((current) => [updated as Conversation, ...current.filter((item) => item.id !== ensuredConversationId)]);
     } catch (error) {
       const detail = error instanceof Error ? error.message : "Ocurrió un error inesperado.";
       setMessages((current) => [...current, { role: "assistant", content: detail }]);
