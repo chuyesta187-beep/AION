@@ -76,6 +76,8 @@ export default function Home() {
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState("");
   const [messageFeedback, setMessageFeedback] = useState<Record<number, "like" | "dislike">>({});
+  const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
+  const activeRequestRef = useRef<AbortController | null>(null);
   const supabase = createClient();
   const bottomRef = useRef<HTMLDivElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -314,7 +316,8 @@ export default function Home() {
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = input.trim();
-    if ((!text && attachments.length === 0) || loading) return;
+    if (!text && attachments.length === 0) return;
+    if (loading) return;
 
     const imageFiles = attachments.filter(({ file }) => file.type.startsWith("image/"));
     if (imageFiles.length > 3) {
@@ -385,9 +388,12 @@ export default function Home() {
     setAttachments([]);
     setLoading(true);
 
+    const controller = new AbortController();
+    activeRequestRef.current = controller;
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: next.map(({ role, content, attachments: files }) => ({
@@ -443,9 +449,12 @@ export default function Home() {
         if (updated) setConversations((current) => [updated as Conversation, ...current.filter((item) => item.id !== conversationId)]);
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Ocurrió un error inesperado.";
-      setMessages([...next, { role: "assistant", content: message }]);
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        const message = error instanceof Error ? error.message : "Ocurrió un error inesperado.";
+        setMessages([...next, { role: "assistant", content: message }]);
+      }
     } finally {
+      if (activeRequestRef.current === controller) activeRequestRef.current = null;
       setLoading(false);
     }
   }
@@ -557,17 +566,26 @@ export default function Home() {
                       },
                     }}>{message.content}</ReactMarkdown>
                     <div className="message-actions" aria-label="Acciones de respuesta">
-                      <button type="button" title="Escuchar" aria-label="Escuchar respuesta" onClick={() => {
-                        if ("speechSynthesis" in window) {
+                      <button type="button" title={speakingIndex === index ? "Detener audio" : "Escuchar"} aria-label={speakingIndex === index ? "Detener audio" : "Escuchar respuesta"} onClick={() => {
+                        if (!("speechSynthesis" in window)) return;
+                        if (speakingIndex === index) {
                           window.speechSynthesis.cancel();
-                          const spokenText = cleanTextForSpeech(message.content);
-                          if (!spokenText) return;
-                          const utterance = new SpeechSynthesisUtterance(spokenText);
-                          utterance.lang = "es-CO";
-                          window.speechSynthesis.speak(utterance);
+                          setSpeakingIndex(null);
+                          return;
                         }
+                        window.speechSynthesis.cancel();
+                        const spokenText = cleanTextForSpeech(message.content);
+                        if (!spokenText) return;
+                        const utterance = new SpeechSynthesisUtterance(spokenText);
+                        utterance.lang = "es-CO";
+                        utterance.onend = () => setSpeakingIndex(null);
+                        utterance.onerror = () => setSpeakingIndex(null);
+                        setSpeakingIndex(index);
+                        window.speechSynthesis.speak(utterance);
                       }}>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6M19.5 6.5a9 9 0 0 1 0 11"/></svg>
+                        {speakingIndex === index
+                          ? <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                          : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6M19.5 6.5a9 9 0 0 1 0 11"/></svg>}
                       </button>
                       <button type="button" title="Copiar respuesta" aria-label="Copiar respuesta completa" onClick={async () => {
                         try { await navigator.clipboard.writeText(message.content); } catch { /* Portapapeles no disponible. */ }
@@ -671,16 +689,19 @@ export default function Home() {
             placeholder="Escribe un mensaje..."
             aria-label="Escribe un mensaje"
             rows={1}
-            disabled={loading}
           />
         </div>
         <button
           className="send-button"
           type="submit"
-          aria-label="Enviar mensaje"
-          disabled={(!input.trim() && attachments.length === 0) || loading}
+          aria-label={loading ? "Detener respuesta" : "Enviar mensaje"}
+          title={loading ? "Detener respuesta" : "Enviar mensaje"}
+          disabled={!loading && !input.trim() && attachments.length === 0}
+          onClick={loading ? () => activeRequestRef.current?.abort() : undefined}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+          {loading
+            ? <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>}
         </button>
       </form>
       <p className="disclaimer">AION puede cometer errores. Comprueba la información importante.</p>
