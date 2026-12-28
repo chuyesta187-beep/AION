@@ -293,8 +293,11 @@ export default function Home() {
       const { data: authData, error: authError } = await supabase.auth.getUser();
       ownerId = authData.user?.id ?? null;
       if (authError || !ownerId) {
-        setHistoryError("AION no detecta una sesión válida de Supabase. Cierra sesión y vuelve a entrar con Google.");
+        setHistoryError(`AION no detecta una sesión válida de Supabase${authError?.message ? `: ${authError.message}` : ""}. Cierra sesión y vuelve a entrar con Google.`);
       }
+    }
+    if (!supabase) {
+      setHistoryError("No se guardó: Supabase no está configurado en esta web. Revisa las variables de entorno de Vercel.");
     }
     if (supabase && ownerId) {
       if (!conversationId) {
@@ -314,6 +317,8 @@ export default function Home() {
         }
       }
       if (conversationId) await saveMessage(conversationId, next[next.length - 1], ownerId);
+    } else if (supabase && !ownerId) {
+      setHistoryError("No se guardó: no hay una sesión de Supabase activa. Cierra sesión y vuelve a entrar con Google.");
     }
     setInput("");
     setAttachments([]);
@@ -501,6 +506,7 @@ export default function Home() {
         )}
       </section>
 
+      {historyError && <div className="sidebar-empty" role="alert" style={{ maxWidth: 720, margin: "0 auto 10px", color: "#ff8b8b" }}>{historyError}</div>}
       <form className="composer" onSubmit={sendMessage}>
         <input ref={cameraInputRef} className="file-input" type="file" accept="image/*" capture="environment" onChange={(event) => addFiles(event.target.files)} aria-label="Tomar una foto" />
         <input ref={photosInputRef} className="file-input" type="file" accept="image/*" multiple onChange={(event) => addFiles(event.target.files)} aria-label="Elegir fotos" />
