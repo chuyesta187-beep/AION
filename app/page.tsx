@@ -77,6 +77,7 @@ export default function Home() {
   const [input, setInput] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [loading, setLoading] = useState(false);
+  const [generationMode, setGenerationMode] = useState<"image" | "video" | null>(null);
   const [attachMenuOpen, setAttachMenuOpen] = useState(false);
   const [mainMenuOpen, setMainMenuOpen] = useState(false);
   const [introVisible, setIntroVisible] = useState(true);
@@ -327,8 +328,76 @@ export default function Home() {
     return canvas.toDataURL("image/jpeg", 0.78);
   }
 
+  async function generateMedia() {
+    const prompt = input.trim();
+    if (!prompt || loading || !generationMode) return;
+    if (!supabase) {
+      setMessages((current) => [...current, { role: "assistant", content: "Supabase no está configurado." }]);
+      return;
+    }
+
+    setLoading(true);
+    setAttachMenuOpen(false);
+    const mode = generationMode;
+    const userMessage: Message = { role: "user", content: prompt };
+    const next = [...messages, userMessage];
+    setMessages(next);
+    setInput("");
+    setGenerationMode(null);
+
+    let ownerId: string | null = userId;
+    let conversationId = activeConversationId;
+    try {
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      ownerId = authData.user?.id ?? null;
+      if (authError || !ownerId) throw new Error("Inicia sesión para generar contenido.");
+
+      if (!conversationId) {
+        const { data: created, error: createError } = await supabase
+          .from("aion_conversations")
+          .insert({ user_id: ownerId, title: prompt.slice(0, 60) || "Generación" })
+          .select("id,title,updated_at")
+          .single();
+        if (createError || !created) throw new Error("No se pudo crear la conversación.");
+        conversationId = created.id;
+        setActiveConversationId(created.id);
+        setConversations((current) => [created as Conversation, ...current]);
+      }
+
+      await saveMessage(conversationId, userMessage, ownerId);
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt, type: mode }),
+      });
+      const data: { url?: string; error?: string } = await response.json();
+      if (!response.ok || !data.url) throw new Error(data.error || "No se pudo generar el archivo.");
+
+      const resultText = mode === "image"
+        ? `![Imagen generada por AION](${data.url})`
+        : `[Vídeo generado por AION](${data.url})`;
+      const assistantMessage: Message = { role: "assistant", content: resultText };
+      setMessages((current) => [...current, assistantMessage]);
+      await saveMessage(conversationId, assistantMessage, ownerId);
+      const { data: updated } = await supabase
+        .from("aion_conversations")
+        .update({ updated_at: new Date().toISOString() })
+        .eq("id", conversationId)
+        .eq("user_id", ownerId)
+        .select("id,title,updated_at")
+        .single();
+      if (updated) setConversations((current) => [updated as Conversation, ...current.filter((item) => item.id !== conversationId)]);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : "Ocurrió un error inesperado.";
+      setMessages((current) => [...current, { role: "assistant", content: detail }]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (generationMode) { await generateMedia(); return; }
     const text = input.trim();
     if (!text && attachments.length === 0) return;
     if (loading) return;
@@ -574,6 +643,7 @@ export default function Home() {
                         const safeHref = safeLinkHref(href);
                         if (!safeHref) return <span className="message-invalid-link">{children}</span>;
                         const external = /^https?:\\/\\//i.test(safeHref);
+                        try { if (/\\.mp4$/i.test(new URL(safeHref, window.location.origin).pathname)) return <video className="generated-video" src={safeHref} controls playsInline preload="metadata" />; } catch { /* Enlace no reproducible. */ }
                         return <a href={safeHref} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer nofollow" : undefined}>{children}</a>;
                       },
                       pre({ children }: { children?: React.ReactNode }) {
@@ -675,10 +745,17 @@ export default function Home() {
               <button type="button" role="menuitem" onClick={() => filesInputRef.current?.click()}>
                 <span className="attach-menu-icon"><svg viewBox="0 0 24 24"><path d="M7 7v10a5 5 0 0 0 10 0V6a3 3 0 0 0-6 0v10a1 1 0 0 0 2 0V8"/></svg></span><span>Archivos</span>
               </button>
+              <button type="button" role="menuitem" onClick={() => { setGenerationMode("image"); setAttachMenuOpen(false); }}>
+                <span className="attach-menu-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m4 17 5-5 3 3 3-4 5 6"/></svg></span><span>Generar imagen</span>
+              </button>
+              <button type="button" role="menuitem" onClick={() => { setGenerationMode("video"); setAttachMenuOpen(false); }}>
+                <span className="attach-menu-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></span><span>Generar vídeo</span>
+              </button>
             </div>
           )}
         </div>
         <div className="composer-main">
+          {generationMode && <div className="generation-mode"><span>{generationMode === "image" ? "Generar imagen" : "Generar vídeo"}</span><button type="button" onClick={() => setGenerationMode(null)} aria-label="Cancelar generación">×</button></div>}
           {attachments.length > 0 && (
             <div className="attachment-list">
               {attachments.map(({ id, file }) => (
@@ -706,7 +783,7 @@ export default function Home() {
                 event.currentTarget.form?.requestSubmit();
               }
             }}
-            placeholder="Escribe un mensaje..."
+            placeholder={generationMode ? (generationMode === "image" ? "Describe la imagen que quieres crear..." : "Describe el vídeo que quieres crear...") : "Escribe un mensaje..."}
             aria-label="Escribe un mensaje"
             rows={1}
           />
