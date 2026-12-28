@@ -75,6 +75,10 @@ function CodeBlock({ code, language }: { code: string; language: string }) {
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [hostingOpen, setHostingOpen] = useState(false);
+  const [hostingType, setHostingType] = useState<"bot" | "web" | null>(null);
+  const [hostingName, setHostingName] = useState("");
+  const [hostingTech, setHostingTech] = useState("Node.js");
+  const [hostingNotice, setHostingNotice] = useState("");
   const [input, setInput] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [loading, setLoading] = useState(false);
@@ -644,11 +648,52 @@ export default function Home() {
 
       {hostingOpen ? (
         <section className="hosting-area" aria-label="Hosting AION">
-          <div className="hosting-heading"><span className="hosting-kicker">AION SERVICES</span><h1>Hosting</h1><p>Soluciones de alojamiento para tus proyectos.</p></div>
-          <div className="hosting-grid">
-            <article className="hosting-card"><div className="hosting-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></svg></div><h2>Hosting de bots</h2><p>Aloja y mantén tus bots de Discord funcionando.</p><span className="hosting-status">Próximamente</span></article>
-            <article className="hosting-card"><div className="hosting-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 6.5h.01M6 6.5h.01M12 14h6M12 17h4"/></svg></div><h2>Hosting de webs</h2><p>Publica y administra tus páginas web y proyectos.</p><span className="hosting-status">Próximamente</span></article>
+          <div className="hosting-heading">
+            <span className="hosting-kicker">AION SERVICES</span>
+            <h1>Hosting</h1>
+            <p>Elige qué proyecto quieres alojar.</p>
           </div>
+          {!hostingType ? (
+            <div className="hosting-grid">
+              <button className="hosting-card hosting-choice" type="button" onClick={() => { setHostingType("bot"); setHostingTech("Node.js"); setHostingNotice(""); }}>
+                <span className="hosting-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></svg></span>
+                <span className="hosting-choice-copy"><strong>Hosting de bots</strong><small>Aloja bots de Discord y mantenlos en línea.</small><em>Configurar bot <b>→</b></em></span>
+              </button>
+              <button className="hosting-card hosting-choice" type="button" onClick={() => { setHostingType("web"); setHostingTech("HTML, CSS y JavaScript"); setHostingNotice(""); }}>
+                <span className="hosting-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 6.5h.01M6 6.5h.01M12 14h6M12 17h4"/></svg></span>
+                <span className="hosting-choice-copy"><strong>Hosting de webs</strong><small>Publica páginas web y aplicaciones.</small><em>Configurar web <b>→</b></em></span>
+              </button>
+            </div>
+          ) : (
+            <div className="hosting-form-card">
+              <button className="hosting-back" type="button" onClick={() => { setHostingType(null); setHostingNotice(""); }}>← Volver a Hosting</button>
+              <div className="hosting-form-title">
+                <span className="hosting-kicker">{hostingType === "bot" ? "BOT HOSTING" : "WEB HOSTING"}</span>
+                <h2>{hostingType === "bot" ? "Configura tu bot" : "Configura tu web"}</h2>
+                <p>{hostingType === "bot" ? "Cuéntanos lo básico sobre tu bot de Discord." : "Indica el nombre y la tecnología de tu proyecto web."}</p>
+              </div>
+              <form className="hosting-form" onSubmit={(event) => { event.preventDefault(); setHostingNotice("Configuración preparada. La contratación y el despliegue estarán disponibles próximamente."); }}>
+                <label htmlFor="hosting-project-name">Nombre del {hostingType === "bot" ? "bot" : "proyecto"}</label>
+                <input id="hosting-project-name" value={hostingName} onChange={(event) => { setHostingName(event.target.value); setHostingNotice(""); }} placeholder={hostingType === "bot" ? "Ej. Mi bot de Discord" : "Ej. Mi página web"} maxLength={50} required />
+                <label htmlFor="hosting-project-tech">{hostingType === "bot" ? "Lenguaje / entorno" : "Tecnología web"}</label>
+                <select id="hosting-project-tech" value={hostingTech} onChange={(event) => { setHostingTech(event.target.value); setHostingNotice(""); }}>
+                  {hostingType === "bot" ? (
+                    <>
+                      <option>JavaScript</option><option>Python</option><option>Node.js</option>
+                    </>
+                  ) : (
+                    <>
+                      <option>HTML, CSS y JavaScript</option><option>React</option><option>Next.js</option><option>Otro</option>
+                    </>
+                  )}
+                </select>
+                {hostingType === "bot" && <><label htmlFor="hosting-bot-platform">Tipo de bot</label><select id="hosting-bot-platform" defaultValue="Discord"><option>Discord</option></select></>}
+                <button className="hosting-submit" type="submit">Preparar configuración <span>→</span></button>
+                {hostingNotice && <p className="hosting-notice" role="status">{hostingNotice}</p>}
+                <p className="hosting-form-footnote">Por ahora es una vista previa del formulario. No se realizará ningún cobro ni despliegue.</p>
+              </form>
+            </div>
+          )}
         </section>
       ) : (
       <section className="chat-area" aria-label="Chat AION">
