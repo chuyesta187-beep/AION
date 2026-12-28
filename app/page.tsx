@@ -819,7 +819,7 @@ export default function Home() {
       )}
 
       {historyError && <div className="sidebar-empty" role="alert" style={{ maxWidth: 720, margin: "0 auto 10px", color: "#ff8b8b" }}>{historyError}</div>}
-      <form className="composer" onSubmit={sendMessage}>
+      {!hostingOpen && <form className="composer" onSubmit={sendMessage}>
         <input ref={cameraInputRef} className="file-input" type="file" accept="image/*" capture="environment" onChange={(event) => addFiles(event.target.files)} aria-label="Tomar una foto" />
         <input ref={photosInputRef} className="file-input" type="file" accept="image/*" multiple onChange={(event) => addFiles(event.target.files)} aria-label="Elegir fotos" />
         <input ref={filesInputRef} className="file-input" type="file" multiple accept="*/*" onChange={(event) => addFiles(event.target.files)} aria-label="Elegir archivos" />
@@ -893,8 +893,8 @@ export default function Home() {
             ? <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
             : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>}
         </button>
-      </form>
-      <p className="disclaimer">AION puede cometer errores. Comprueba la información importante.</p>
+      </form>}
+      {!hostingOpen && <p className="disclaimer">AION puede cometer errores. Comprueba la información importante.</p>}
       {openedImage && <div className="image-lightbox" role="dialog" aria-modal="true" aria-label="Imagen ampliada" onClick={() => setOpenedImage(null)}><button type="button" className="image-lightbox-close" onClick={() => setOpenedImage(null)} aria-label="Cerrar imagen">×</button><img src={openedImage} alt="Imagen ampliada" onClick={(event) => event.stopPropagation()} /></div>}
     </main>
   );
