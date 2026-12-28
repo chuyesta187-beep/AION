@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     let keptImage = false;
     const compactMessages = safeMessages.slice(-8).reverse().map((message: any) => {
       if (typeof message.content === "string") {
-        const content = message.content.slice(-remainingTextChars);
+        const content = message.content.slice(Math.max(0, message.content.length - remainingTextChars));
         remainingTextChars = Math.max(0, remainingTextChars - content.length);
         return { ...message, content };
       }
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
         return true;
       }).map((part: any) => {
         if (part.type !== "text") return part;
-        const text = part.text.slice(-remainingTextChars);
+        const text = part.text.slice(Math.max(0, part.text.length - remainingTextChars));
         remainingTextChars = Math.max(0, remainingTextChars - text.length);
         return { ...part, text };
       }).filter((part: any) => part.type !== "text" || part.text.length > 0);
