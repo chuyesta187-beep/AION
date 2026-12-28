@@ -696,3 +696,48 @@ button, textarea { font: inherit; }
   .message-actions { gap: 2px; margin-top: 10px; }
   .message-actions button { width: 32px; height: 32px; }
 }
+
+
+/* Herramientas de generación AION. */
+.generation-mode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: fit-content;
+  margin: 2px 0 9px;
+  padding: 6px 9px 6px 12px;
+  border: 1px solid #3b3b3b;
+  border-radius: 9px;
+  background: #1b1b1b;
+  color: #e8e8e8;
+  font-size: 12px;
+}
+.generation-mode button {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #aaa;
+  font-size: 17px;
+  cursor: pointer;
+}
+.generation-mode button:hover { background: #333; color: #fff; }
+.generated-video {
+  display: block;
+  width: min(100%, 620px);
+  max-height: 420px;
+  margin: 10px 0;
+  border: 1px solid #303030;
+  border-radius: 12px;
+  background: #080808;
+}
+.message-content img {
+  display: block;
+  max-width: min(100%, 720px);
+  height: auto;
+  margin: 10px 0;
+  border: 1px solid #303030;
+  border-radius: 12px;
+}
