@@ -80,7 +80,7 @@ export async function POST(request: Request) {
     let mediaBlob: Blob;
     if (output instanceof Blob) {
       mediaBlob = output;
-    } else if (/^(https?:\\/\\/|data:)/i.test(output)) {
+    } else if (output.startsWith("http://") || output.startsWith("https://") || output.startsWith("data:")) {
       const mediaResponse = await fetch(output);
       if (!mediaResponse.ok) {
         throw new Error(`No se pudo descargar el archivo generado (HTTP ${mediaResponse.status}).`);
