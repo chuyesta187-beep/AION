@@ -13,16 +13,16 @@ type Conversation = { id: string; title: string; updated_at: string };
 
 function cleanTextForSpeech(value: string) {
   return value
-    .replace(/```[\\s\\S]*?```/g, " ")
-    .replace(/`[^`]*`/g, " ")
-    .replace(/https?:\\/\\/\\S+/gi, " ")
-    .replace(/!?\\[([^\\]]*)\\]\\([^)]*\\)/g, "$1")
+    .replace(/\x60{3}[\s\S]*?\x60{3}/g, " ")
+    .replace(/\x60[^\x60]*\x60/g, " ")
+    .replace(/https?:\/\/\S+/gi, " ")
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/<[^>]*>/g, " ")
-    .replace(/(^|\\n)\\s{0,3}#{1,6}\\s*/g, "$1")
+    .replace(/(^|\n)\s{0,3}#{1,6}\s*/g, "$1")
     .replace(/[*_~|>]/g, " ")
-    .replace(/[“”‘’"'«»„‟]/g, " ")
-    .replace(/[\\p{P}\\p{S}]/gu, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/[“”‘’"«»„‟]/g, " ")
+    .replace(/[\p{P}\p{S}]/gu, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
