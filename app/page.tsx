@@ -78,6 +78,7 @@ export default function Home() {
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [loading, setLoading] = useState(false);
   const [generationMode, setGenerationMode] = useState<"image" | "video" | null>(null);
+  const [openedImage, setOpenedImage] = useState<string | null>(null);
   const [attachMenuOpen, setAttachMenuOpen] = useState(false);
   const [mainMenuOpen, setMainMenuOpen] = useState(false);
   const [introVisible, setIntroVisible] = useState(true);
@@ -653,6 +654,27 @@ export default function Home() {
                 {message.role === "assistant" ? (
                   <div className="message-content">
                     <ReactMarkdown components={{
+                      img({ src, alt }: { src?: string; alt?: string }) {
+                        if (!src || !/^https:\/\//i.test(src)) return null;
+                        const downloadImage = async () => {
+                          try {
+                            const response = await fetch(src);
+                            if (!response.ok) throw new Error("download");
+                            const blob = await response.blob();
+                            const objectUrl = URL.createObjectURL(blob);
+                            const link = document.createElement("a");
+                            link.href = objectUrl;
+                            link.download = `aion-imagen-${Date.now()}.png`;
+                            document.body.appendChild(link);
+                            link.click();
+                            link.remove();
+                            URL.revokeObjectURL(objectUrl);
+                          } catch {
+                            window.open(src, "_blank", "noopener,noreferrer");
+                          }
+                        };
+                        return <div className="generated-image-wrap"><button type="button" className="generated-image-open" onClick={() => setOpenedImage(src)} aria-label="Abrir imagen completa"><img src={src} alt={alt || "Imagen generada por AION"} loading="lazy" /></button><button type="button" className="generated-image-download" onClick={downloadImage}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>Descargar</button></div>;
+                      },
                       a({ href, children }: { href?: string; children?: React.ReactNode }) {
                         const safeHref = safeLinkHref(href);
                         if (!safeHref) return <span className="message-invalid-link">{children}</span>;
@@ -816,6 +838,7 @@ export default function Home() {
         </button>
       </form>
       <p className="disclaimer">AION puede cometer errores. Comprueba la información importante.</p>
+      {openedImage && <div className="image-lightbox" role="dialog" aria-modal="true" aria-label="Imagen ampliada" onClick={() => setOpenedImage(null)}><button type="button" className="image-lightbox-close" onClick={() => setOpenedImage(null)} aria-label="Cerrar imagen">×</button><img src={openedImage} alt="Imagen ampliada" onClick={(event) => event.stopPropagation()} /></div>}
     </main>
   );
 }
