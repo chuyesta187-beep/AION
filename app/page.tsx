@@ -85,6 +85,7 @@ export default function Home() {
   const [hostingAiInput, setHostingAiInput] = useState("");
   const [hostingAiReply, setHostingAiReply] = useState("");
   const [hostingEnv, setHostingEnv] = useState("TOKEN=");
+  const [hostingTab, setHostingTab] = useState<"console" | "files" | "variables" | "activity" | "ai" | "settings">("console");
   const [input, setInput] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [loading, setLoading] = useState(false);
@@ -669,11 +670,18 @@ export default function Home() {
                 <button type="button" onClick={()=>{setHostingStatus("Detenido");setHostingLogs(v=>[...v,"[AION] Detención solicitada (demostración)."]);}}>■ Detener</button>
                 <button type="button" onClick={()=>{setHostingStatus("Detenido");setHostingLogs(v=>[...v,"[AION] Reinicio solicitado (demostración)."]);}}>↻ Reiniciar</button>
               </div>
-              <div className="hosting-dashboard-grid">
-                <section className="hosting-module"><h3>Consola</h3><div className="hosting-console">{hostingLogs.map((line,i)=><p key={i}>{line}</p>)}</div></section>
-                <section className="hosting-module"><h3>Archivos</h3><p>Explorador de archivos y editor preparados para Pterodactyl.</p><pre>index.js{"\n"}package.json</pre></section>
-                <section className="hosting-module"><h3>Variables .env</h3><textarea className="hosting-env-editor" value={hostingEnv} onChange={e=>setHostingEnv(e.target.value)}/><small>Vista previa local; aún no guarda secretos.</small></section>
-                <section className="hosting-module"><h3>Chat IA de AION</h3><p>Asistente para construir y actualizar archivos.</p><div className="hosting-ai-reply">{hostingAiReply || "La conexión del asistente se activará al integrar el motor IA y el servidor."}</div><form className="hosting-ai-form" onSubmit={e=>{e.preventDefault();setHostingAiReply("Solicitud recibida: "+hostingAiInput+". La ejecución real se habilitará al conectar Pterodactyl.");setHostingAiInput("");}}><input value={hostingAiInput} onChange={e=>setHostingAiInput(e.target.value)} placeholder="¿Qué quieres construir?"/><button type="submit">↑</button></form></section>
+              <nav className="hosting-tabs" aria-label="Secciones del servidor">
+                {([{id:"console",label:"Consola"},{id:"files",label:"Files"},{id:"variables",label:"Variables"},{id:"activity",label:"Actividad"},{id:"ai",label:"IA"},{id:"settings",label:"Configuración"}] as const).map(tab=>(
+                  <button key={tab.id} type="button" className={hostingTab===tab.id?"active":""} aria-current={hostingTab===tab.id?"page":undefined} onClick={()=>setHostingTab(tab.id)}>{tab.label}</button>
+                ))}
+              </nav>
+              <div className="hosting-tab-content">
+                {hostingTab==="console" && <section className="hosting-module"><div className="hosting-module-title"><h3>Consola</h3><span>{hostingStatus}</span></div><div className="hosting-console">{hostingLogs.map((line,i)=><p key={i}>{line}</p>)}</div><small>La consola en vivo estará disponible al conectar el servidor de ejecución.</small></section>}
+                {hostingTab==="files" && <section className="hosting-module"><h3>Files</h3><p>Archivos del servicio. Aquí podrás subir tu ZIP, explorar carpetas y editar archivos.</p><div className="hosting-file-list"><div><span>JS</span><strong>index.js</strong><small>Archivo principal · vista previa</small></div><div><span>PKG</span><strong>package.json</strong><small>Dependencias · vista previa</small></div></div><p className="hosting-tab-note">El gestor real de archivos se activará al conectar Pterodactyl.</p></section>}
+                {hostingTab==="variables" && <section className="hosting-module"><h3>Variables de entorno</h3><p>Configura los valores que tu aplicación necesita.</p><textarea className="hosting-env-editor" value={hostingEnv} onChange={e=>setHostingEnv(e.target.value)}/><small>Vista previa local; todavía no guarda secretos en el servidor.</small></section>}
+                {hostingTab==="activity" && <section className="hosting-module"><h3>Actividad y logs</h3><div className="hosting-console">{hostingLogs.map((line,i)=><p key={i}>{line}</p>)}</div><small>Historial de eventos de esta vista previa.</small></section>}
+                {hostingTab==="ai" && <section className="hosting-module"><h3>Chat IA de AION</h3><p>Pide ayuda para crear o actualizar archivos de tu proyecto.</p><div className="hosting-ai-reply">{hostingAiReply || "Escribe qué quieres construir. La edición real de archivos se habilitará al conectar el servidor."}</div><form className="hosting-ai-form" onSubmit={e=>{e.preventDefault();setHostingAiReply("Solicitud recibida: "+hostingAiInput+". La ejecución real se habilitará al conectar Pterodactyl.");setHostingAiInput("");}}><input value={hostingAiInput} onChange={e=>setHostingAiInput(e.target.value)} placeholder="¿Qué quieres construir?"/><button type="submit">↑</button></form></section>}
+                {hostingTab==="settings" && <section className="hosting-module"><h3>Configuración</h3><div className="hosting-settings-row"><span>Nombre</span><strong>{hostingName || "Mi servidor"}</strong></div><div className="hosting-settings-row"><span>Tipo</span><strong>{hostingType==="bot"?"Bot":"Web"}</strong></div><div className="hosting-settings-row"><span>Tecnología</span><strong>{hostingTech}</strong></div><div className="hosting-settings-row"><span>Recursos previstos</span><strong>520 MB RAM · 100% CPU</strong></div><div className="hosting-settings-row"><span>Despliegue</span><strong>Subida de archivos ZIP</strong></div></section>}
               </div>
               <p className="hosting-panel-disclaimer">Panel visual de demostración. Los controles y la consola todavía no ejecutan acciones reales; se conectarán al instalar Pterodactyl.</p>
             </div>
