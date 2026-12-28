@@ -77,12 +77,27 @@ export async function POST(request: Request) {
           inputs: prompt,
         });
 
-    const contentType = output.type || (type === "image" ? "image/png" : "video/mp4");
+    let mediaBlob: Blob;
+    if (output instanceof Blob) {
+      mediaBlob = output;
+    } else if (/^(https?:\\/\\/|data:)/i.test(output)) {
+      const mediaResponse = await fetch(output);
+      if (!mediaResponse.ok) {
+        throw new Error(`No se pudo descargar el archivo generado (HTTP ${mediaResponse.status}).`);
+      }
+      mediaBlob = await mediaResponse.blob();
+    } else {
+      mediaBlob = new Blob([Buffer.from(output, "base64")], {
+        type: type === "image" ? "image/png" : "video/mp4",
+      });
+    }
+
+    const contentType = mediaBlob.type || (type === "image" ? "image/png" : "video/mp4");
     const extension = type === "video" ? "mp4" : contentType.includes("jpeg") ? "jpg" : "png";
     const path = `${user.id}/${crypto.randomUUID()}.${extension}`;
     const { error: uploadError } = await supabase.storage
       .from("aion-generations")
-      .upload(path, Buffer.from(await output.arrayBuffer()), {
+      .upload(path, Buffer.from(await mediaBlob.arrayBuffer()), {
         contentType,
         cacheControl: "3600",
         upsert: false,
