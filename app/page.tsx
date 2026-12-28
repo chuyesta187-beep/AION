@@ -100,83 +100,7 @@ export default function Home() {
   const [hostingFileNotice, setHostingFileNotice] = useState("");
   const hostingUploadRef = useRef<HTMLInputElement>(null);
   const hostingAiHistoryRef = useRef<Array<{role:"user"|"assistant";content:string}>>([]);
-  useEffect(() => {
-    if (!hostingOpen || !userId) return;
-    let cancelled = false;
-    const client = createClient();
-    if (!client) return;
-    async function loadHostingServer() {
-      const { data: server, error } = await client.from("aion_hosting_servers")
-        .select("id,name,server_type,technology,status")
-        .eq("user_id", userId)
-        .maybeSingle();
-      if (cancelled) return;
-      if (error) { setHostingNotice("No se pudo cargar tu servidor: " + error.message); return; }
-      if (!server) { setHostingServerId(null); setHostingStage("form"); return; }
-      setHostingServerId(server.id);
-      setHostingName(server.name);
-      setHostingType(server.server_type);
-      setHostingTech(server.technology);
-      setHostingStatus(server.status);
-      setHostingStage("panel");
-      const { data: logs } = await client.from("aion_hosting_logs").select("message")
-        .eq("server_id", server.id).order("created_at", { ascending: true }).limit(100);
-      if (!cancelled && logs?.length) setHostingLogs(logs.map(item => item.message));
-      const { data: storedFiles } = await client.from("aion_hosting_files")
-        .select("path,name,size,kind,is_directory,storage_path")
-        .eq("server_id", server.id).order("path");
-      if (!storedFiles || cancelled) return;
-      const restored: HostingFile[] = await Promise.all(storedFiles.map(async (item: any) => {
-        let content = "";
-        if (!item.is_directory && item.storage_path && !/^\.env($|\.)/i.test(item.name)) {
-          const { data: blob } = await client.storage.from("aion-hosting-files").download(item.storage_path);
-          if (blob && /\.(js|jsx|ts|tsx|json|html|css|txt|md|py|yml|yaml|xml|sh|toml)$/i.test(item.name)) {
-            try { content = await blob.text(); } catch {}
-          }
-        }
-        return { path: item.path, name: item.name, size: Number(item.size || 0), kind: item.kind, content, isDirectory: item.is_directory };
-      }));
-      if (!cancelled && restored.length) {
-        setHostingLocalFiles(restored);
-        const first = restored.find(file => !file.isDirectory);
-        if (first) { setHostingSelectedPath(first.path); setHostingEditorContent(first.content); }
-      }
-    }
-    void loadHostingServer();
-    return () => { cancelled = true; };
-  }, [hostingOpen, userId]);
 
-  useEffect(() => {
-    if (!hostingOpen || hostingStage !== "panel" || !hostingServerId || !userId) return;
-    setHostingSaveState("Guardando en Supabase…");
-    const timer = window.setTimeout(async () => {
-      const client = createClient();
-      if (!client) return;
-      try {
-        for (const file of hostingLocalFiles) {
-          const path = file.path.replace(/\\/g, "/").replace(/^\/+/, "");
-          if (!path || path.split("/").includes("..") || /^\.env($|\.)/i.test(file.name)) continue;
-          const storagePath = userId + "/" + hostingServerId + "/" + path;
-          if (!file.isDirectory && (file.content !== "" || file.size === 0)) {
-            const { error: uploadError } = await client.storage.from("aion-hosting-files")
-              .upload(storagePath, new Blob([file.content], { type: "text/plain;charset=utf-8" }), { upsert: true });
-            if (uploadError) throw uploadError;
-          }
-          const { error } = await client.from("aion_hosting_files").upsert({
-            server_id: hostingServerId, user_id: userId, path, name: file.name,
-            size: file.size, kind: file.kind, is_directory: file.isDirectory,
-            storage_path: file.isDirectory || /^\.env($|\.)/i.test(file.name) ? null : storagePath,
-            updated_at: new Date().toISOString()
-          }, { onConflict: "server_id,path" });
-          if (error) throw error;
-        }
-        setHostingSaveState("Guardado en Supabase");
-      } catch (error) {
-        setHostingSaveState(error instanceof Error ? "Error al guardar: " + error.message : "No se pudo guardar en Supabase");
-      }
-    }, 700);
-    return () => window.clearTimeout(timer);
-  }, [hostingLocalFiles, hostingOpen, hostingStage, hostingServerId, userId]);
 
   function openHostingFile(file: HostingFile) {
     if (file.isDirectory) {
@@ -297,6 +221,84 @@ export default function Home() {
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
   const activeRequestRef = useRef<AbortController | null>(null);
   const supabase = createClient();
+
+  useEffect(() => {
+    if (!hostingOpen || !userId) return;
+    let cancelled = false;
+    const client = createClient();
+    if (!client) return;
+    async function loadHostingServer() {
+      const { data: server, error } = await client.from("aion_hosting_servers")
+        .select("id,name,server_type,technology,status")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (cancelled) return;
+      if (error) { setHostingNotice("No se pudo cargar tu servidor: " + error.message); return; }
+      if (!server) { setHostingServerId(null); setHostingStage("form"); return; }
+      setHostingServerId(server.id);
+      setHostingName(server.name);
+      setHostingType(server.server_type);
+      setHostingTech(server.technology);
+      setHostingStatus(server.status);
+      setHostingStage("panel");
+      const { data: logs } = await client.from("aion_hosting_logs").select("message")
+        .eq("server_id", server.id).order("created_at", { ascending: true }).limit(100);
+      if (!cancelled && logs?.length) setHostingLogs(logs.map(item => item.message));
+      const { data: storedFiles } = await client.from("aion_hosting_files")
+        .select("path,name,size,kind,is_directory,storage_path")
+        .eq("server_id", server.id).order("path");
+      if (!storedFiles || cancelled) return;
+      const restored: HostingFile[] = await Promise.all(storedFiles.map(async (item: any) => {
+        let content = "";
+        if (!item.is_directory && item.storage_path && !/^\.env($|\.)/i.test(item.name)) {
+          const { data: blob } = await client.storage.from("aion-hosting-files").download(item.storage_path);
+          if (blob && /\.(js|jsx|ts|tsx|json|html|css|txt|md|py|yml|yaml|xml|sh|toml)$/i.test(item.name)) {
+            try { content = await blob.text(); } catch {}
+          }
+        }
+        return { path: item.path, name: item.name, size: Number(item.size || 0), kind: item.kind, content, isDirectory: item.is_directory };
+      }));
+      if (!cancelled && restored.length) {
+        setHostingLocalFiles(restored);
+        const first = restored.find(file => !file.isDirectory);
+        if (first) { setHostingSelectedPath(first.path); setHostingEditorContent(first.content); }
+      }
+    }
+    void loadHostingServer();
+    return () => { cancelled = true; };
+  }, [hostingOpen, userId]);
+
+  useEffect(() => {
+    if (!hostingOpen || hostingStage !== "panel" || !hostingServerId || !userId) return;
+    setHostingSaveState("Guardando en Supabase…");
+    const timer = window.setTimeout(async () => {
+      const client = createClient();
+      if (!client) return;
+      try {
+        for (const file of hostingLocalFiles) {
+          const path = file.path.replace(/\\/g, "/").replace(/^\/+/, "");
+          if (!path || path.split("/").includes("..") || /^\.env($|\.)/i.test(file.name)) continue;
+          const storagePath = userId + "/" + hostingServerId + "/" + path;
+          if (!file.isDirectory && (file.content !== "" || file.size === 0)) {
+            const { error: uploadError } = await client.storage.from("aion-hosting-files")
+              .upload(storagePath, new Blob([file.content], { type: "text/plain;charset=utf-8" }), { upsert: true });
+            if (uploadError) throw uploadError;
+          }
+          const { error } = await client.from("aion_hosting_files").upsert({
+            server_id: hostingServerId, user_id: userId, path, name: file.name,
+            size: file.size, kind: file.kind, is_directory: file.isDirectory,
+            storage_path: file.isDirectory || /^\.env($|\.)/i.test(file.name) ? null : storagePath,
+            updated_at: new Date().toISOString()
+          }, { onConflict: "server_id,path" });
+          if (error) throw error;
+        }
+        setHostingSaveState("Guardado en Supabase");
+      } catch (error) {
+        setHostingSaveState(error instanceof Error ? "Error al guardar: " + error.message : "No se pudo guardar en Supabase");
+      }
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [hostingLocalFiles, hostingOpen, hostingStage, hostingServerId, userId]);
   const bottomRef = useRef<HTMLDivElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const photosInputRef = useRef<HTMLInputElement>(null);
