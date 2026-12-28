@@ -328,9 +328,10 @@ export default function Home() {
     return canvas.toDataURL("image/jpeg", 0.78);
   }
 
-  async function generateMedia() {
-    const prompt = input.trim();
-    if (!prompt || loading || !generationMode) return;
+  async function generateMedia(requestedPrompt?: string, requestedMode?: "image" | "video") {
+    const prompt = (requestedPrompt ?? input).trim();
+    const mode = requestedMode ?? generationMode;
+    if (!prompt || loading || !mode) return;
     if (!supabase) {
       setMessages((current) => [...current, { role: "assistant", content: "Supabase no está configurado." }]);
       return;
@@ -338,7 +339,6 @@ export default function Home() {
 
     setLoading(true);
     setAttachMenuOpen(false);
-    const mode = generationMode;
     const userMessage: Message = { role: "user", content: prompt };
     const next = [...messages, userMessage];
     setMessages(next);
@@ -403,6 +403,18 @@ export default function Home() {
     const text = input.trim();
     if (!text && attachments.length === 0) return;
     if (loading) return;
+
+    // Detecta solicitudes directas de creación para usar Hugging Face sin obligar a elegir el menú +.
+    if (attachments.length === 0) {
+      const imageIntent = /\\b(crea|crear|genera|generar|haz|hacer|dibuja|dibujar|produce|producir|renderiza|renderizar)\\b.{0,90}\\b(imagen|imágenes|foto|fotografía|ilustración|dibujo|poster|póster|logo)\\b/i.test(text)
+        || /\\b(imagen|foto|fotografía|ilustración)\\b.{0,50}\\b(crea|genera|haz|dibuja)\\b/i.test(text);
+      const videoIntent = /\\b(crea|crear|genera|generar|haz|hacer|produce|producir|renderiza|renderizar)\\b.{0,90}\\b(vídeo|video|clip|animación)\\b/i.test(text)
+        || /\\b(vídeo|video|clip|animación)\\b.{0,50}\\b(crea|genera|haz)\\b/i.test(text);
+      if (imageIntent || videoIntent) {
+        await generateMedia(text, videoIntent ? "video" : "image");
+        return;
+      }
+    }
 
     const imageFiles = attachments.filter(({ file }) => file.type.startsWith("image/"));
     if (imageFiles.length > 3) {
