@@ -692,7 +692,7 @@ export default function Home() {
           />
         </div>
         <button
-          className="send-button"
+          className={loading ? "send-button is-stop" : "send-button"}
           type="submit"
           aria-label={loading ? "Detener respuesta" : "Enviar mensaje"}
           title={loading ? "Detener respuesta" : "Enviar mensaje"}
