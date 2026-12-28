@@ -21,7 +21,7 @@ function cleanTextForSpeech(value: string) {
     .replace(/(^|\n)\s{0,3}#{1,6}\s*/g, "$1")
     .replace(/[*_~|>]/g, " ")
     .replace(/[“”‘’"«»„‟]/g, " ")
-    .replace(/[\p{P}\p{S}]/gu, " ")
+    .replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
