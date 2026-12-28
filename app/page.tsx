@@ -406,10 +406,10 @@ export default function Home() {
 
     // Detecta solicitudes directas de creación para usar Hugging Face sin obligar a elegir el menú +.
     if (attachments.length === 0) {
-      const imageIntent = /\\b(crea|crear|genera|generar|haz|hacer|dibuja|dibujar|produce|producir|renderiza|renderizar)\\b.{0,90}\\b(imagen|imágenes|foto|fotografía|ilustración|dibujo|poster|póster|logo)\\b/i.test(text)
-        || /\\b(imagen|foto|fotografía|ilustración)\\b.{0,50}\\b(crea|genera|haz|dibuja)\\b/i.test(text);
-      const videoIntent = /\\b(crea|crear|genera|generar|haz|hacer|produce|producir|renderiza|renderizar)\\b.{0,90}\\b(vídeo|video|clip|animación)\\b/i.test(text)
-        || /\\b(vídeo|video|clip|animación)\\b.{0,50}\\b(crea|genera|haz)\\b/i.test(text);
+      const imageIntent = /\b(crea|crear|genera|generar|haz|hacer|dibuja|dibujar|produce|producir|renderiza|renderizar)\b.{0,90}\b(imagen|imágenes|foto|fotografía|ilustración|dibujo|poster|póster|logo)\b/i.test(text)
+        || /\b(imagen|foto|fotografía|ilustración)\b.{0,50}\b(crea|genera|haz|dibuja)\b/i.test(text);
+      const videoIntent = /\b(crea|crear|genera|generar|haz|hacer|produce|producir|renderiza|renderizar)\b.{0,90}\b(vídeo|video|clip|animación)\b/i.test(text)
+        || /\b(vídeo|video|clip|animación)\b.{0,50}\b(crea|genera|haz)\b/i.test(text);
       if (imageIntent || videoIntent) {
         await generateMedia(text, videoIntent ? "video" : "image");
         return;
