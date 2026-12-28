@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import React, { FormEvent, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { createClient } from "@/lib/supabase/client";
 
@@ -9,6 +9,39 @@ type MessageAttachment = { name: string; type: string; previewUrl?: string; data
 type Message = { role: "user" | "assistant"; content: string; attachments?: MessageAttachment[] };
 type Conversation = { id: string; title: string; updated_at: string };
 
+
+
+function CodeBlock({ code, language }: { code: string; language: string }) {
+  const [copied, setCopied] = useState(false);
+  async function copyCode() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = code;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+      setCopied(true);
+    }
+  }
+  return (
+    <div className="aion-code-block">
+      <div className="aion-code-header">
+        <span>{language || "código"}</span>
+        <button type="button" onClick={copyCode} aria-label="Copiar código">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+          {copied ? "Copiado" : "Copiar código"}
+        </button>
+      </div>
+      <pre><code>{code}</code></pre>
+    </div>
+  );
+}
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -27,6 +60,7 @@ export default function Home() {
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState("");
+  const [messageFeedback, setMessageFeedback] = useState<Record<number, "like" | "dislike">>({});
   const supabase = createClient();
   const bottomRef = useRef<HTMLDivElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -497,7 +531,48 @@ export default function Home() {
                 {message.role === "assistant" && <img src="/aion-logo.svg" alt="" className="message-mark" />}
                 {message.role === "assistant" ? (
                   <div className="message-content">
-                    <ReactMarkdown>{message.content}</ReactMarkdown>
+                    <ReactMarkdown components={{
+                      pre({ children }: { children?: React.ReactNode }) {
+                        const child = React.Children.toArray(children)[0];
+                        if (React.isValidElement<{ children?: React.ReactNode; className?: string }>(child)) {
+                          const language = child.props.className?.replace("language-", "") || "código";
+                          return <CodeBlock code={String(child.props.children ?? "").replace(/\n$/, "")} language={language} />;
+                        }
+                        return <pre>{children}</pre>;
+                      },
+                    }}>{message.content}</ReactMarkdown>
+                    <div className="message-actions" aria-label="Acciones de respuesta">
+                      <button type="button" title="Escuchar" aria-label="Escuchar respuesta" onClick={() => {
+                        if ("speechSynthesis" in window) {
+                          window.speechSynthesis.cancel();
+                          const utterance = new SpeechSynthesisUtterance(message.content);
+                          utterance.lang = "es-CO";
+                          window.speechSynthesis.speak(utterance);
+                        }
+                      }}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6M19.5 6.5a9 9 0 0 1 0 11"/></svg>
+                      </button>
+                      <button type="button" title="Copiar respuesta" aria-label="Copiar respuesta completa" onClick={async () => {
+                        try { await navigator.clipboard.writeText(message.content); } catch { /* Portapapeles no disponible. */ }
+                      }}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+                      </button>
+                      <button type="button" title="Me gusta" aria-label="Me gusta" className={messageFeedback[index] === "like" ? "selected" : ""} onClick={() => setMessageFeedback(current => ({ ...current, [index]: current[index] === "like" ? undefined as never : "like" }))}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8c2 0 3 1.5 2.5 3.5L13.5 10H19a2 2 0 0 1 2 2l-1.5 7a2 2 0 0 1-2 2H7"/></svg>
+                      </button>
+                      <button type="button" title="No me gusta" aria-label="No me gusta" className={messageFeedback[index] === "dislike" ? "selected" : ""} onClick={() => setMessageFeedback(current => ({ ...current, [index]: current[index] === "dislike" ? undefined as never : "dislike" }))}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 8c2 0 3-1.5 2.5-3.5L13.5 14H19a2 2 0 0 0 2-2l-1.5-7a2 2 0 0 0-2-2H7"/></svg>
+                      </button>
+                      <button type="button" title="Compartir" aria-label="Compartir respuesta" onClick={async () => {
+                        const shareData = { title: "Respuesta de AION", text: message.content };
+                        try {
+                          if (navigator.share) await navigator.share(shareData);
+                          else await navigator.clipboard.writeText(message.content);
+                        } catch { /* Compartir cancelado. */ }
+                      }}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.1"/></svg>
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <div className="user-message-content">
