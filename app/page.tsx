@@ -24,6 +24,7 @@ export default function Home() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [historyError, setHistoryError] = useState("");
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState("");
   const supabase = createClient();
@@ -119,6 +120,72 @@ export default function Home() {
     if (error) {
       console.error("No se pudo guardar un mensaje:", error.message);
       setHistoryError(`No se pudo guardar el mensaje: ${error.message}`);
+    }
+  }
+
+  async function createProject() {
+    if (!supabase) {
+      setHistoryError("Supabase no está configurado.");
+      return;
+    }
+    const { data: authData } = await supabase.auth.getUser();
+    const ownerId = authData.user?.id;
+    if (!ownerId) {
+      setHistoryError("Inicia sesión para crear proyectos.");
+      return;
+    }
+    const name = window.prompt("Nombre del proyecto:");
+    if (!name?.trim()) return;
+    const { data, error } = await supabase
+      .from("aion_projects")
+      .insert({ user_id: ownerId, name: name.trim() })
+      .select("id,name")
+      .single();
+    if (error || !data) {
+      setHistoryError(`No se pudo crear el proyecto: ${error?.message || "error desconocido"}`);
+      return;
+    }
+    setActiveProjectId(data.id);
+    setHistoryError("");
+    window.alert(`Proyecto "${data.name}" creado. Los códigos nuevos se guardarán también en este proyecto.`);
+  }
+
+  async function saveGeneratedCode(reply: string, conversationId: string | null, messageId: string | null = null) {
+    if (!supabase) return;
+    const { data: authData } = await supabase.auth.getUser();
+    const ownerId = authData.user?.id;
+    if (!ownerId) return;
+    const blocks = Array.from(reply.matchAll(/```([\\w+#.-]*)\\n([\\s\\S]*?)```/g));
+    for (let index = 0; index < blocks.length; index++) {
+      const language = blocks[index][1] || "text";
+      const content = blocks[index][2].trim();
+      if (!content) continue;
+      const title = `Código ${index + 1}`;
+      const { error } = await supabase.from("aion_code_snippets").insert({
+        user_id: ownerId,
+        conversation_id: conversationId,
+        message_id: messageId,
+        title,
+        language,
+        content,
+      });
+      if (error) {
+        setHistoryError(`No se pudo guardar el código: ${error.message}`);
+        continue;
+      }
+      if (activeProjectId) {
+        const extension = language.replace(/[^a-z0-9]/gi, "").toLowerCase() || "txt";
+        const { error: fileError } = await supabase.from("aion_project_files").upsert({
+          project_id: activeProjectId,
+          user_id: ownerId,
+          name: `codigo-${index + 1}.${extension}`,
+          path: `codigo-${index + 1}.${extension}`,
+          language,
+          content,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "project_id,path" });
+        if (fileError) setHistoryError(`Código guardado, pero no se pudo guardar en el proyecto: ${fileError.message}`);
+      }
     }
   }
 
@@ -291,6 +358,7 @@ export default function Home() {
       const assistantMessage: Message = { role: "assistant", content: data.reply };
       setMessages([...next, assistantMessage]);
       if (conversationId) await saveMessage(conversationId, assistantMessage, ownerId);
+      await saveGeneratedCode(assistantMessage.content, conversationId);
       if (conversationId && supabase && userId) {
         const { data: updated } = await supabase
           .from("aion_conversations")
@@ -370,7 +438,7 @@ export default function Home() {
                   <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="aion-glyph glyph-orbit" aria-hidden="true"><i>◌</i><b>✦</b></span><span>Explorar</span></button>
                   <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="aion-glyph glyph-image" aria-hidden="true"><i>▱</i><b>✧</b></span><span>Imágenes</span></button>
                   <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="aion-glyph glyph-library" aria-hidden="true"><i>▥</i><b>·</b></span><span>Biblioteca</span></button>
-                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><span className="aion-glyph glyph-project" aria-hidden="true"><i>⬡</i><b>✦</b></span><span>Proyectos</span></button>
+                  <button className="sidebar-item" type="button" onClick={createProject}><span className="aion-glyph glyph-project" aria-hidden="true"><i>⬡</i><b>✦</b></span><span>Crear proyecto</span></button>
                 </section>
                 <section className="sidebar-section sidebar-chats">
                   <div className="sidebar-heading"><span>RECIENTES</span><i /></div>
