@@ -79,6 +79,12 @@ export default function Home() {
   const [hostingName, setHostingName] = useState("");
   const [hostingTech, setHostingTech] = useState("Node.js");
   const [hostingNotice, setHostingNotice] = useState("");
+  const [hostingStage, setHostingStage] = useState("form");
+  const [hostingStatus, setHostingStatus] = useState("Detenido");
+  const [hostingLogs, setHostingLogs] = useState(["[AION] Panel preparado.", "[AION] Esperando conexión con Pterodactyl."]);
+  const [hostingAiInput, setHostingAiInput] = useState("");
+  const [hostingAiReply, setHostingAiReply] = useState("");
+  const [hostingEnv, setHostingEnv] = useState("TOKEN=");
   const [input, setInput] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [loading, setLoading] = useState(false);
@@ -653,7 +659,25 @@ export default function Home() {
             <h1>Hosting</h1>
             <p>Elige qué proyecto quieres alojar.</p>
           </div>
-          {!hostingType ? (
+
+          {hostingStage === "installing" ? <div className="hosting-install-screen"><div className="hosting-spinner"></div><h2>Instalando tu servidor</h2><p>Preparando tu panel AION...</p><small>Vista previa: falta conectar Pterodactyl.</small></div> : hostingStage === "panel" ? (
+            <div className="hosting-server-panel">
+              <button className="hosting-back" type="button" onClick={()=>{setHostingStage("form");setHostingType(null);}}>← Hosting</button>
+              <div className="hosting-server-heading"><div><span className="hosting-kicker">AION SERVER</span><h2>{hostingName || "Mi servidor"}</h2><p>{hostingTech} · 520 MB RAM · 100% CPU</p></div><span>{hostingStatus}</span></div>
+              <div className="hosting-controls">
+                <button type="button" onClick={()=>{setHostingStatus("En línea");setHostingLogs(v=>[...v,"[AION] Inicio solicitado (demostración)."]);}}>▶ Iniciar</button>
+                <button type="button" onClick={()=>{setHostingStatus("Detenido");setHostingLogs(v=>[...v,"[AION] Detención solicitada (demostración)."]);}}>■ Detener</button>
+                <button type="button" onClick={()=>{setHostingStatus("Detenido");setHostingLogs(v=>[...v,"[AION] Reinicio solicitado (demostración)."]);}}>↻ Reiniciar</button>
+              </div>
+              <div className="hosting-dashboard-grid">
+                <section className="hosting-module"><h3>Consola</h3><div className="hosting-console">{hostingLogs.map((line,i)=><p key={i}>{line}</p>)}</div></section>
+                <section className="hosting-module"><h3>Archivos</h3><p>Explorador de archivos y editor preparados para Pterodactyl.</p><pre>index.js{"\n"}package.json</pre></section>
+                <section className="hosting-module"><h3>Variables .env</h3><textarea className="hosting-env-editor" value={hostingEnv} onChange={e=>setHostingEnv(e.target.value)}/><small>Vista previa local; aún no guarda secretos.</small></section>
+                <section className="hosting-module"><h3>Chat IA de AION</h3><p>Asistente para construir y actualizar archivos.</p><div className="hosting-ai-reply">{hostingAiReply || "La conexión del asistente se activará al integrar el motor IA y el servidor."}</div><form className="hosting-ai-form" onSubmit={e=>{e.preventDefault();setHostingAiReply("Solicitud recibida: "+hostingAiInput+". La ejecución real se habilitará al conectar Pterodactyl.");setHostingAiInput("");}}><input value={hostingAiInput} onChange={e=>setHostingAiInput(e.target.value)} placeholder="¿Qué quieres construir?"/><button type="submit">↑</button></form></section>
+              </div>
+              <p className="hosting-panel-disclaimer">Panel visual de demostración. Los controles y la consola todavía no ejecutan acciones reales; se conectarán al instalar Pterodactyl.</p>
+            </div>
+          ) : !hostingType ? (
             <div className="hosting-grid">
               <button className="hosting-card hosting-choice" type="button" onClick={() => { setHostingType("bot"); setHostingTech("Node.js"); setHostingNotice(""); }}>
                 <span className="hosting-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></svg></span>
@@ -672,7 +696,7 @@ export default function Home() {
                 <h2>{hostingType === "bot" ? "Configura tu bot" : "Configura tu web"}</h2>
                 <p>{hostingType === "bot" ? "Cuéntanos lo básico sobre tu bot de Discord." : "Indica el nombre y la tecnología de tu proyecto web."}</p>
               </div>
-              <form className="hosting-form" onSubmit={(event) => { event.preventDefault(); setHostingNotice("Configuración preparada. La contratación y el despliegue estarán disponibles próximamente."); }}>
+              <form className="hosting-form" onSubmit={(event) => { event.preventDefault(); setHostingStage("installing"); window.setTimeout(() => { setHostingStage("panel"); setHostingLogs(v => [...v, "[AION] Panel visual preparado.", "[AION] Pterodactyl aún no está conectado."]); }, 2500); }}>
                 <label htmlFor="hosting-project-name">Nombre del {hostingType === "bot" ? "bot" : "proyecto"}</label>
                 <input id="hosting-project-name" value={hostingName} onChange={(event) => { setHostingName(event.target.value); setHostingNotice(""); }} placeholder={hostingType === "bot" ? "Ej. Mi bot de Discord" : "Ej. Mi página web"} maxLength={50} required />
                 <label htmlFor="hosting-project-tech">{hostingType === "bot" ? "Lenguaje / entorno" : "Tecnología web"}</label>
@@ -690,7 +714,7 @@ export default function Home() {
                 {hostingType === "bot" && <><label htmlFor="hosting-bot-platform">Tipo de bot</label><select id="hosting-bot-platform" defaultValue="Discord"><option>Discord</option></select></>}
                 <button className="hosting-submit" type="submit">Preparar configuración <span>→</span></button>
                 {hostingNotice && <p className="hosting-notice" role="status">{hostingNotice}</p>}
-                <p className="hosting-form-footnote">Por ahora es una vista previa del formulario. No se realizará ningún cobro ni despliegue.</p>
+                <p className="hosting-form-footnote">Plan previsto: 520 MB RAM · 100% CPU · un servidor por cuenta. Despliegue pendiente de Pterodactyl.</p>
               </form>
             </div>
           )}
