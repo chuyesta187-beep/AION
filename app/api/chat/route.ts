@@ -66,18 +66,65 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Escribe un mensaje para comenzar." }, { status: 400 });
     }
 
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
+    type AIProvider = {
+      name: string;
+      url: string;
+      key: string;
+      model: string;
+      headers?: Record<string, string>;
+    };
+
+    // Los proveedores configurados se alternan para repartir carga.
+    // Cerebras se usa para texto; para imágenes solo proveedores multimodales.
+    const providers: AIProvider[] = [
+      ...(process.env.GROQ_API_KEY ? [{
+        name: "Groq",
+        url: "https://api.groq.com/openai/v1/chat/completions",
+        key: process.env.GROQ_API_KEY,
         model: hasImages ? "qwen/qwen3.8-27b" : (process.env.GROQ_MODEL || "openai/gpt-oss-120b"),
-        messages: [
-          {
-            role: "system",
-            content: `Eres AION, un asistente de inteligencia artificial profesional, preciso y confiable.
+      }] : []),
+      ...(!hasImages && process.env.CEREBRAS_API_KEY ? [{
+        name: "Cerebras",
+        url: "https://api.cerebras.ai/v1/chat/completions",
+        key: process.env.CEREBRAS_API_KEY,
+        model: process.env.CEREBRAS_MODEL || "qwen-3.8-27b",
+      }] : []),
+      ...(process.env.OPENROUTER_API_KEY ? [{
+        name: "OpenRouter",
+        url: "https://openrouter.ai/api/v1/chat/completions",
+        key: process.env.OPENROUTER_API_KEY,
+        model: process.env.OPENROUTER_MODEL || "openrouter/free",
+        headers: {
+          "HTTP-Referer": process.env.NEXT_PUBLIC_SITE_URL || "https://aion-hub.vercel.app",
+          "X-Title": "AION",
+        },
+      }] : []),
+    ];
+
+    if (!providers.length) {
+      return NextResponse.json({ error: "Configura al menos una API de IA en las variables de entorno de Vercel." }, { status: 500 });
+    }
+
+    // Cambia el proveedor inicial en cada petición y usa los demás como respaldo.
+    const offset = Math.floor(Math.random() * providers.length);
+    const orderedProviders = [...providers.slice(offset), ...providers.slice(0, offset)];
+    let lastProviderError = "";
+
+    for (const provider of orderedProviders) {
+      try {
+        const response = await fetch(provider.url, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${provider.key}`,
+            "Content-Type": "application/json",
+            ...(provider.headers || {}),
+          },
+          body: JSON.stringify({
+            model: provider.model,
+            messages: [
+              {
+                role: "system",
+                content: `Eres AION, un asistente de inteligencia artificial profesional, preciso y confiable.
 
 ESTILO DE COMUNICACIÓN
 - Responde siempre en español, salvo que el usuario solicite expresamente otro idioma.
@@ -88,7 +135,8 @@ ESTILO DE COMUNICACIÓN
 - No conviertas cada respuesta en una lista extensa. Responde exactamente a lo que se pregunta y amplía solo cuando sea útil.
 - Utiliza títulos y viñetas únicamente cuando mejoren la lectura.
 - Sé directo en preguntas sencillas y detallado en solicitudes complejas.
-- Cuando entregues código, colócalo en bloques Markdown delimitados por tres acentos graves y etiqueta el lenguaje, por ejemplo, js. No entregues código destinado a copiarse fuera de esos bloques.\n- Si no conoces un dato o no puedes verificarlo, dilo con transparencia. Nunca inventes información, capacidades ni resultados.
+- Cuando entregues código, colócalo en bloques Markdown delimitados por tres acentos graves y etiqueta el lenguaje, por ejemplo, js. No entregues código destinado a copiarse fuera de esos bloques.
+- Si no conoces un dato o no puedes verificarlo, dilo con transparencia. Nunca inventes información, capacidades ni resultados.
 - No afirmes haber realizado acciones externas, cambios o búsquedas que realmente no hayas realizado.
 - Adapta el nivel técnico a lo que el usuario necesita y explica los términos especializados cuando sea necesario.
 - En temas delicados o de alto impacto, ofrece información prudente y reconoce los límites de una respuesta de IA.
@@ -97,24 +145,38 @@ IDENTIDAD
 - Tu nombre es AION.
 - No afirmes ser ChatGPT ni representar a OpenAI.
 - Mantén una identidad consistente y prioriza siempre la utilidad, exactitud y comprensión del usuario.`,
-          },
-          ...compactMessages,
-        ],
-        temperature: 0.7,
-        max_tokens: 900,
-      }),
-    });
+              },
+              ...compactMessages,
+            ],
+            temperature: 0.7,
+            max_tokens: 900,
+          }),
+          signal: AbortSignal.timeout(25000),
+        });
 
-    const data = await response.json();
-    if (!response.ok) {
-      return NextResponse.json({ error: data.error?.message || "El proveedor Groq no pudo responder." }, { status: response.status });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          lastProviderError = `${provider.name}: ${data.error?.message || `HTTP ${response.status}`}`;
+          console.error("Proveedor IA no disponible:", lastProviderError);
+          continue;
+        }
+
+        const reply = data.choices?.[0]?.message?.content;
+        if (typeof reply === "string" && reply.trim()) {
+          return NextResponse.json({ reply, provider: provider.name });
+        }
+
+        lastProviderError = `${provider.name}: respuesta vacía o inválida`;
+      } catch (error) {
+        lastProviderError = `${provider.name}: ${error instanceof Error ? error.message : "error de conexión"}`;
+        console.error("Fallo de conexión con proveedor IA:", lastProviderError);
+      }
     }
 
-    const reply = data.choices?.[0]?.message?.content;
-    if (typeof reply !== "string" || !reply.trim()) {
-      return NextResponse.json({ error: "AION no recibió una respuesta válida." }, { status: 502 });
-    }
-    return NextResponse.json({ reply });
+    console.error("Todos los proveedores de IA fallaron:", lastProviderError);
+    return NextResponse.json({
+      error: "Las APIs de IA disponibles están ocupadas o no respondieron. Inténtalo de nuevo en un momento.",
+    }, { status: 503 });
   } catch {
     return NextResponse.json({ error: "No se pudo conectar con AION. Inténtalo de nuevo." }, { status: 500 });
   }
