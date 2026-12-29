@@ -684,10 +684,7 @@ export default function Home() {
                 <section className="sidebar-section">
                   <div className="sidebar-heading"><span>ESPACIO AION</span><i /></div>
                   <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><svg className="aion-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20.5 8v8L12 21.2 3.5 16V8z"/><path d="m8 12 2.5 2.5L16.5 8.5"/></svg><span>AION</span><em>IA</em></button>
-                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><svg className="aion-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="4" ry="9" transform="rotate(45 12 12)"/><path d="M18.5 4.5h.01"/></svg><span>Explorar</span></button>
-                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><svg className="aion-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3.5" width="18" height="17" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3.5 3 2.5-2.5 5 5"/></svg><span>Imágenes</span></button>
-                  <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><svg className="aion-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h16M8 3v17M12 9h5M12 13h5"/></svg><span>Biblioteca</span></button>
-                  <button className="sidebar-item" type="button" onClick={createProject}><svg className="aion-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2H21v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7.5v-2a2 2 0 0 1 2-2h4l2 2h5"/></svg><span>Crear proyecto</span></button>
+
                 </section>
                 <section className="sidebar-section sidebar-chats">
                   <div className="sidebar-heading"><span>RECIENTES</span><i /></div>
