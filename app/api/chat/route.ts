@@ -4,11 +4,6 @@ export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   try {
-    const apiKey = process.env.GROQ_API_KEY;
-    if (!apiKey) {
-      return NextResponse.json({ error: "Falta configurar GROQ_API_KEY en las variables de entorno." }, { status: 500 });
-    }
-
     const body = await request.json();
     const messages = Array.isArray(body.messages) ? body.messages : [];
     const safeMessages = messages
