@@ -720,54 +720,92 @@ export default function Home() {
             {messages.map((message, index) => (
               <article className={message.role === "user" ? "message user" : "message assistant"} key={index}>
                 {message.role === "assistant" && <img src="/aion-logo.svg" alt="" className="message-mark" />}
-                <div className={message.role === "user" ? "user-message-content" : "message-content"}>
-                  {message.attachments?.length ? (
-                    <div className="message-attachments">
-                      {message.attachments.map((file, fileIndex) => (
-                        file.previewUrl ? (
-                          <img key={fileIndex} src={file.previewUrl} alt={file.name} />
-                        ) : (
-                          <span className="attachment-file-icon" key={fileIndex}>{file.name}</span>
+                {message.role === "assistant" ? (
+                  <div className="assistant-message-body">
+                  <div className={message.role === "user" ? "user-message-content" : "message-content"}>
+                    {message.attachments?.length ? (
+                      <div className="message-attachments">
+                        {message.attachments.map((file, fileIndex) => (
+                          file.previewUrl ? (
+                            <img key={fileIndex} src={file.previewUrl} alt={file.name} />
+                          ) : (
+                            <span className="attachment-file-icon" key={fileIndex}>{file.name}</span>
+                          )
+                        ))}
+                      </div>
+                    ) : null}
+                    {message.content && (
+                      message.role === "assistant"
+                        ? (
+                          <ReactMarkdown components={{
+                            pre({ children }) {
+                              const child = React.Children.toArray(children).find((item) => React.isValidElement(item));
+                              if (React.isValidElement(child)) {
+                                const props = child.props as { className?: string; children?: React.ReactNode };
+                                const language = props.className?.match(/language-([\\w-]+)/)?.[1] || "código";
+                                const code = String(props.children ?? "").replace(/\\n$/, "");
+                                return <CodeBlock code={code} language={language} />;
+                              }
+                              return <pre>{children}</pre>;
+                            },
+                          }}>{message.content}</ReactMarkdown>
                         )
-                      ))}
-                    </div>
-                  ) : null}
-                  {message.content && (
-                    message.role === "assistant"
-                      ? (
-                        <ReactMarkdown components={{
-                          pre({ children }) {
-                            const child = React.Children.toArray(children).find((item) => React.isValidElement(item));
-                            if (React.isValidElement(child)) {
-                              const props = child.props as { className?: string; children?: React.ReactNode };
-                              const language = props.className?.match(/language-([\\w-]+)/)?.[1] || "código";
-                              const code = String(props.children ?? "").replace(/\\n$/, "");
-                              return <CodeBlock code={code} language={language} />;
-                            }
-                            return <pre>{children}</pre>;
-                          },
-                        }}>{message.content}</ReactMarkdown>
-                      )
-                      : <p>{message.content}</p>
-                  )}
-                </div>
-                {message.role === "assistant" && message.content && (
-                  <div className="message-actions" aria-label="Acciones del mensaje">
-                    <button type="button" title="Copiar respuesta" aria-label="Copiar respuesta" onClick={() => copyMessage(message.content)}>
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
-                    </button>
-                    <button type="button" title={speakingIndex === index ? "Detener lectura" : "Leer en voz alta"} aria-label={speakingIndex === index ? "Detener lectura" : "Leer en voz alta"} className={speakingIndex === index ? "selected" : ""} onClick={() => toggleReadAloud(message.content, index)}>
-                      {speakingIndex === index
-                        ? <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
-                        : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M17 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></svg>}
-                    </button>
-                    <button type="button" title="Buena respuesta" aria-label="Buena respuesta" className={messageFeedback[index] === "like" ? "selected" : ""} onClick={() => setMessageFeedback((current) => ({ ...current, [index]: current[index] === "like" ? undefined as never : "like" }))}>
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v10H4a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM7 20h9.2a2 2 0 0 0 2-1.6l1.5-7A2 2 0 0 0 17.8 9H13l.7-3.2A2.3 2.3 0 0 0 11.5 3L7 10z"/></svg>
-                    </button>
-                    <button type="button" title="Mala respuesta" aria-label="Mala respuesta" className={messageFeedback[index] === "dislike" ? "selected" : ""} onClick={() => setMessageFeedback((current) => ({ ...current, [index]: current[index] === "dislike" ? undefined as never : "dislike" }))}>
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V4H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zM7 4h9.2a2 2 0 0 1 2 1.6l1.5 7a2 2 0 0 1-1.9 2.4H13l.7 3.2a2.3 2.3 0 0 1-2.2 2.8L7 14z"/></svg>
-                    </button>
+                        : <p>{message.content}</p>
+                    )}
                   </div>
+                    {message.role === "assistant" && message.content && (
+                    <div className="message-actions" aria-label="Acciones del mensaje">
+                      <button type="button" title="Copiar respuesta" aria-label="Copiar respuesta" onClick={() => copyMessage(message.content)}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+                      </button>
+                      <button type="button" title={speakingIndex === index ? "Detener lectura" : "Leer en voz alta"} aria-label={speakingIndex === index ? "Detener lectura" : "Leer en voz alta"} className={speakingIndex === index ? "selected" : ""} onClick={() => toggleReadAloud(message.content, index)}>
+                        {speakingIndex === index
+                          ? <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                          : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M17 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></svg>}
+                      </button>
+                      <button type="button" title="Buena respuesta" aria-label="Buena respuesta" className={messageFeedback[index] === "like" ? "selected" : ""} onClick={() => setMessageFeedback((current) => ({ ...current, [index]: current[index] === "like" ? undefined as never : "like" }))}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v10H4a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM7 20h9.2a2 2 0 0 0 2-1.6l1.5-7A2 2 0 0 0 17.8 9H13l.7-3.2A2.3 2.3 0 0 0 11.5 3L7 10z"/></svg>
+                      </button>
+                      <button type="button" title="Mala respuesta" aria-label="Mala respuesta" className={messageFeedback[index] === "dislike" ? "selected" : ""} onClick={() => setMessageFeedback((current) => ({ ...current, [index]: current[index] === "dislike" ? undefined as never : "dislike" }))}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V4H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zM7 4h9.2a2 2 0 0 1 2 1.6l1.5 7a2 2 0 0 1-1.9 2.4H13l.7 3.2a2.3 2.3 0 0 1-2.2 2.8L7 14z"/></svg>
+                      </button>
+                    </div>
+                  )}
+  
+                  </div>
+                ) : (
+                  <div className={message.role === "user" ? "user-message-content" : "message-content"}>
+                    {message.attachments?.length ? (
+                      <div className="message-attachments">
+                        {message.attachments.map((file, fileIndex) => (
+                          file.previewUrl ? (
+                            <img key={fileIndex} src={file.previewUrl} alt={file.name} />
+                          ) : (
+                            <span className="attachment-file-icon" key={fileIndex}>{file.name}</span>
+                          )
+                        ))}
+                      </div>
+                    ) : null}
+                    {message.content && (
+                      message.role === "assistant"
+                        ? (
+                          <ReactMarkdown components={{
+                            pre({ children }) {
+                              const child = React.Children.toArray(children).find((item) => React.isValidElement(item));
+                              if (React.isValidElement(child)) {
+                                const props = child.props as { className?: string; children?: React.ReactNode };
+                                const language = props.className?.match(/language-([\\w-]+)/)?.[1] || "código";
+                                const code = String(props.children ?? "").replace(/\\n$/, "");
+                                return <CodeBlock code={code} language={language} />;
+                              }
+                              return <pre>{children}</pre>;
+                            },
+                          }}>{message.content}</ReactMarkdown>
+                        )
+                        : <p>{message.content}</p>
+                    )}
+                  </div>
+  
                 )}
               </article>
             ))}
