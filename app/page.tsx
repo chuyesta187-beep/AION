@@ -131,6 +131,7 @@ export default function Home() {
   const [openedImage, setOpenedImage] = useState<string | null>(null);
   const [attachMenuOpen, setAttachMenuOpen] = useState(false);
   const [mainMenuOpen, setMainMenuOpen] = useState(false);
+  const [supportMode, setSupportMode] = useState(false);
   const [spaceOpen, setSpaceOpen] = useState(false);
   const [spaceFiles, setSpaceFiles] = useState<Array<{id:string;file_name:string;mime_type:string;size_bytes:number;url:string|null}>>([]);
   const [spaceUsed, setSpaceUsed] = useState(0);
@@ -728,6 +729,7 @@ export default function Home() {
         signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          supportMode,
           messages: next.map(({ role, content, attachments: files }) => ({
             role,
             content: role === "user" && files?.some((file) => file.dataUrl)
@@ -851,6 +853,7 @@ export default function Home() {
                   <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><svg className="aion-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20.5 8v8L12 21.2 3.5 16V8z"/><path d="m8 12 2.5 2.5L16.5 8.5"/></svg><span>AION</span><em>IA</em></button>
                   <button className="sidebar-item" type="button" onClick={openPersonalSpace}><svg className="aion-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2h9v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7V5a2 2 0 0 1 2-2h5l2 2h7"/></svg><span>Mi espacio</span><em>250 MB</em></button>
                   <AionStudio onPrompt={(value) => { setInput(value); setMainMenuOpen(false); }} onOpenSpace={openPersonalSpace} />
+                  <button className="sidebar-item" type="button" onClick={() => { setSupportMode(true); setMessages([{ role: "assistant", content: "Soy el soporte especializado de AION. Cuéntame qué problema tienes en la web o qué función necesitas entender. Te guiaré paso a paso." }]); setInput(""); setAttachments([]); setActiveConversationId(null); setMainMenuOpen(false); }}><svg className="aion-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-2v-6h4M4 13v4a2 2 0 0 0 2 2h2v-6H4"/><path d="M9 19v1a2 2 0 0 0 2 2h2"/></svg><span>Soporte</span><em>AYUDA</em></button>
 
                 </section>
                 <section className="sidebar-section sidebar-chats">
@@ -888,11 +891,12 @@ export default function Home() {
       </header>
 
       
-      <section className="chat-area" aria-label="Conversación AION">
+      <section className="chat-area" aria-label={supportMode ? "Soporte AION" : "Conversación AION"}>
         {messages.length === 0 ? (
           <div className="welcome">
             <img src="/aion-logo.svg" alt="" className="welcome-mark" />
-            <h1>¿En qué puedo ayudarte?</h1>
+            <h1>{supportMode ? "Soporte AION" : "¿En qué puedo ayudarte?"}</h1>
+             {supportMode && <p className="welcome-subtitle">Asistencia especializada para resolver problemas de esta web.</p>}
           </div>
         ) : (
           <div className="messages">
