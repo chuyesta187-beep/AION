@@ -850,3 +850,45 @@ button, textarea { font: inherit; }
   .sidebar-top { padding-bottom:18px; }
   .sidebar-item,.sidebar-history-item { min-height:43px; }
 }
+
+
+/* Acciones siempre visibles debajo de cada respuesta de AION. */
+.message.assistant {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.message.assistant > .message-content {
+  flex: 1 1 calc(100% - 40px);
+  min-width: 0;
+}
+.message.assistant > .message-actions {
+  flex: 1 1 100%;
+  display: flex !important;
+  align-items: center;
+  gap: 5px;
+  margin: 3px 0 0 40px;
+  min-height: 34px;
+  visibility: visible;
+  opacity: 1;
+  position: relative;
+  z-index: 1;
+}
+.message.assistant > .message-actions button {
+  display: grid !important;
+  visibility: visible;
+  opacity: 1;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  color: #a5a5a5;
+}
+.message.assistant > .message-actions button:hover,
+.message.assistant > .message-actions button.selected {
+  color: #fff;
+  background: #202020;
+  border-color: #383838;
+}
+@media (max-width: 600px) {
+  .message.assistant > .message-actions { margin-left: 34px; }
+}
