@@ -1019,3 +1019,19 @@ button, textarea { font: inherit; }
 .personal-space-list article a { color:#fff; font-size:13px; text-decoration:underline; }
 .personal-space-empty { color:#999; text-align:center; padding:24px 0; font-size:13px; }
 .personal-space-panel [role="alert"] { color:#ff9292; font-size:13px; }
+
+
+/* Menú contextual individual para cada conversación. */
+.sidebar-chat-row { position:relative; display:flex; align-items:center; min-width:0; }
+.sidebar-chat-row .sidebar-history-item { flex:1; min-width:0; padding-right:38px; }
+.sidebar-history-item > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.chat-more-button { position:absolute; right:4px; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:30px; height:30px; padding:0; border:0; border-radius:7px; color:#aaa; background:transparent; cursor:pointer; opacity:.0; }
+.sidebar-chat-row:hover .chat-more-button,.chat-more-button:focus-visible,.chat-more-button[aria-expanded="true"] { opacity:1; }
+.chat-more-button:hover,.chat-more-button[aria-expanded="true"] { background:#333; color:#fff; }
+.chat-more-button svg { width:18px; height:18px; fill:currentColor; }
+.chat-context-menu { position:absolute; z-index:80; top:calc(100% - 2px); right:4px; width:205px; padding:6px; border:1px solid #393939; border-radius:11px; background:#252525; box-shadow:0 12px 32px rgba(0,0,0,.48); }
+.chat-context-menu button { display:block; width:100%; padding:9px 10px; border:0; border-radius:7px; background:transparent; color:#eee; text-align:left; font:inherit; font-size:12px; cursor:pointer; }
+.chat-context-menu button:hover { background:#383838; }
+.chat-context-menu .chat-menu-delete { color:#ff7777; }
+.chat-pinned-mark { flex:0 0 auto; margin-left:auto; color:#aaa; font-size:9px; }
+@media (hover:none) { .chat-more-button { opacity:1; } }
