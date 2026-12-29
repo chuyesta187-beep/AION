@@ -850,6 +850,7 @@ export default function Home() {
                   <div className="sidebar-heading"><span>ESPACIO AION</span><i /></div>
                   <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><svg className="aion-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20.5 8v8L12 21.2 3.5 16V8z"/><path d="m8 12 2.5 2.5L16.5 8.5"/></svg><span>AION</span><em>IA</em></button>
                   <button className="sidebar-item" type="button" onClick={openPersonalSpace}><svg className="aion-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2h9v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7V5a2 2 0 0 1 2-2h5l2 2h7"/></svg><span>Mi espacio</span><em>250 MB</em></button>
+                  <AionStudio onPrompt={(value) => { setInput(value); setMainMenuOpen(false); }} onOpenSpace={openPersonalSpace} />
 
                 </section>
                 <section className="sidebar-section sidebar-chats">
@@ -886,7 +887,7 @@ export default function Home() {
         )}
       </header>
 
-      <AionStudio onPrompt={(value) => setInput(value)} onOpenSpace={openPersonalSpace} />
+      
       <section className="chat-area" aria-label="Conversación AION">
         {messages.length === 0 ? (
           <div className="welcome">
