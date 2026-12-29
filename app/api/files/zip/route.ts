@@ -22,6 +22,16 @@ export async function POST(request: Request) {
     const supabase = client();
     const { data: auth, error: authError } = await supabase.auth.getUser();
     if (authError || !auth.user) return NextResponse.json({ error: "Inicia sesión para crear archivos." }, { status: 401 });
+    const storageLimit = 262144000;
+    const { data: existingFiles, error: storageError } = await supabase
+      .from("aion_user_files")
+      .select("size_bytes")
+      .eq("user_id", auth.user.id);
+    if (storageError) return NextResponse.json({ error: "No se pudo comprobar tu espacio personal." }, { status: 500 });
+    const storageUsed = (existingFiles || []).reduce((sum, file) => sum + Number(file.size_bytes || 0), 0);
+    if (storageUsed >= storageLimit) {
+      return NextResponse.json({ error: "Tu espacio de 250 MB está lleno. Elimina archivos en «Mi espacio» antes de generar otro ZIP.", storageFull: true, used: storageUsed, limit: storageLimit }, { status: 507 });
+    }
     if (!process.env.GROQ_API_KEY) return NextResponse.json({ error: "La generación de archivos necesita GROQ_API_KEY." }, { status: 503 });
     const body = await request.json();
     const description = typeof body.description === "string" ? body.description.trim() : "";
