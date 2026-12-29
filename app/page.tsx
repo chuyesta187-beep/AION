@@ -731,24 +731,8 @@ export default function Home() {
                         ))}
                       </div>
                     ) : null}
-                    {message.content && (
-                      message.role === "assistant"
-                        ? (
-                          <ReactMarkdown components={{
-                            pre({ children }) {
-                              const child = React.Children.toArray(children).find((item) => React.isValidElement(item));
-                              if (React.isValidElement(child)) {
-                                const props = child.props as { className?: string; children?: React.ReactNode };
-                                const language = props.className?.match(/language-([\\w-]+)/)?.[1] || "código";
-                                const code = String(props.children ?? "").replace(/\\n$/, "");
-                                return <CodeBlock code={code} language={language} />;
-                              }
-                              return <pre>{children}</pre>;
-                            },
-                          }}>{message.content}</ReactMarkdown>
-                        )
-                        : <p>{message.content}</p>
-                    )}
+                    {message.content && <p>{message.content}</p>}
+
                   </div>
                     {message.role === "assistant" && message.content && (
                     <div className="message-actions" aria-label="Acciones del mensaje">
