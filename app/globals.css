@@ -749,3 +749,98 @@ button, textarea { font: inherit; }
 .image-lightbox img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
 .image-lightbox-close { position: absolute; top: 14px; right: 18px; width: 42px; height: 42px; border: 1px solid #444; border-radius: 50%; background: #171717; color: #fff; font-size: 28px; line-height: 1; cursor: pointer; }
 
+
+
+/* AION sidebar — ajuste limpio, compacto y consistente. */
+.main-menu {
+  width:min(310px,88vw);
+  padding:20px 14px 13px;
+  gap:0;
+  border-right:1px solid #242424;
+  border-radius:0 18px 18px 0;
+  background:#0d0d0e;
+  box-shadow:18px 0 56px rgba(0,0,0,.58);
+}
+.sidebar-top { padding:0 4px 19px; }
+.sidebar-top .menu-brand { gap:9px; }
+.menu-brand .brand-mark { width:29px; height:29px; }
+.menu-brand span { font-size:17px; letter-spacing:.2em; }
+.menu-brand small { font-size:8px; }
+.sidebar-close {
+  width:33px; height:33px; border:1px solid #292929;
+  border-radius:9px; background:#151515; color:#999;
+}
+.sidebar-new-chat {
+  min-height:46px; padding:0 12px; gap:11px;
+  border:1px solid #343434; border-radius:11px;
+  background:#1a1a1b; box-shadow:none; font-size:14px;
+}
+.sidebar-new-chat:hover { background:#222; border-color:#505050; transform:none; }
+.sidebar-new-chat .aion-menu-icon { width:19px; height:19px; }
+.sidebar-new-chat b { margin-left:auto; font-size:11px; color:#777; }
+.sidebar-search {
+  height:42px; margin:12px 0 21px; padding:0 11px;
+  border:1px solid #292929; border-radius:10px; background:#111;
+}
+.sidebar-search:focus-within { border-color:#555; box-shadow:0 0 0 2px rgba(255,255,255,.035); }
+.sidebar-search .aion-menu-icon { width:17px; height:17px; flex:0 0 17px; }
+.sidebar-search input { font-size:13px; }
+.sidebar-section { margin-bottom:22px; }
+.sidebar-heading {
+  padding:0 8px 9px; gap:9px; color:#777;
+  font-size:9px; letter-spacing:1.2px;
+}
+.sidebar-heading i { background:linear-gradient(90deg,#292929,transparent); }
+.sidebar-item,.sidebar-history-item {
+  min-height:42px; padding:7px 9px; gap:11px;
+  border-radius:9px; color:#c9c9c9; font-size:13px;
+  transition:background .16s ease,color .16s ease;
+}
+.sidebar-item:hover,.sidebar-history-item:hover {
+  background:#1b1b1c; color:#fff; transform:none;
+}
+.sidebar-item .aion-menu-icon,.sidebar-history-item .aion-menu-icon {
+  width:18px; height:18px; flex:0 0 18px;
+  fill:none; stroke:#929292; stroke-width:1.65;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+.sidebar-item:hover .aion-menu-icon,.sidebar-history-item:hover .aion-menu-icon { stroke:#eee; }
+.sidebar-item em {
+  margin-left:auto; padding:3px 6px; border:1px solid #303030;
+  border-radius:5px; color:#888; font-size:8px;
+}
+.sidebar-chats { margin-top:2px; }
+.sidebar-history-item {
+  overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+  text-align:left; line-height:1.35;
+}
+.sidebar-history-item[aria-current="page"] {
+  background:#202021; color:#fff;
+}
+.sidebar-history-item[aria-current="page"] .aion-menu-icon { stroke:#fff; }
+.sidebar-empty {
+  min-height:82px; padding:12px 10px; border:1px dashed #2a2a2a;
+  border-radius:10px; background:#111; color:#777; font-size:11px;
+}
+.sidebar-profile {
+  gap:10px; padding:12px 2px 2px; border-top:1px solid #262626;
+}
+.sidebar-avatar {
+  width:36px; height:36px; flex:0 0 36px;
+  border:1px solid #3a3a3a; border-radius:11px;
+  background:#202022; box-shadow:none; font-size:14px;
+}
+.sidebar-profile-info strong { font-size:11px; }
+.sidebar-profile-info span { font-size:10px; }
+.sidebar-profile-info span i { background:#777; }
+.sidebar-profile-menu {
+  width:33px; height:33px; border:1px solid #2a2a2a;
+  border-radius:9px; background:#151515;
+}
+.sidebar-profile-menu .aion-menu-icon { width:17px; height:17px; }
+.menu-backdrop { background:rgba(0,0,0,.56); backdrop-filter:blur(2px); }
+@media(max-width:600px) {
+  .main-menu { width:min(310px,88vw); padding-left:13px; padding-right:13px; }
+  .sidebar-top { padding-bottom:18px; }
+  .sidebar-item,.sidebar-history-item { min-height:43px; }
+}
