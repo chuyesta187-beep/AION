@@ -28,15 +28,16 @@ function cleanTextForSpeech(value: string) {
 }
 
 function linkifyPlainUrls(content: string) {
-  // Convierte URLs escritas directamente en el mensaje en enlaces Markdown.
-  // Respeta bloques y fragmentos de código y no altera destinos de enlaces existentes.
-  return content.split(/(```[\s\S]*?```|`[^`]*`)/g).map((segment) => {
-    if (segment.startsWith("```") || segment.startsWith("`")) return segment;
-    return segment.replace(/(^|[\s|])((?:https?:\/\/|www\.)[^\s<>()[\]{}]+)/gi, (match, prefix: string, rawUrl: string) => {
+  // Convierte URLs completas y dominios simples en enlaces Markdown.
+  // Conserva el contenido de código y no modifica enlaces Markdown ya existentes.
+  return content.split(/(\x60{3}[\s\S]*?\x60{3}|\x60[^\x60]*\x60)/g).map((segment) => {
+    if (segment.startsWith("\x60\x60\x60") || segment.startsWith("\x60")) return segment;
+    return segment.replace(/(^|[\s|])((?:(?:https?:\/\/|www\.)[^\s<>()[\]{}]+|[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s<>()[\]{}]*)?))/gi, (match, prefix: string, rawUrl: string) => {
       const trailing = rawUrl.match(/[.,;:!?]+$/)?.[0] || "";
       const url = trailing ? rawUrl.slice(0, -trailing.length) : rawUrl;
       if (!url || url.includes("|")) return match;
-      return `${prefix}[${url}](${url.startsWith("www.") ? "https://" + url : url})${trailing}`;
+      const href = url.startsWith("www.") ? "https://" + url : /^https?:\/\//i.test(url) ? url : "https://" + url;
+      return prefix + "[" + url + "](" + href + ")" + trailing;
     });
   }).join("");
 }
