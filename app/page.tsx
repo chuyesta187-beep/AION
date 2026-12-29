@@ -756,20 +756,22 @@ export default function Home() {
                               );
                             },
                             a({ href, children }) {
-                              if (typeof href === "string" && /\\.(mp4|webm|mov)(?:$|[?#])/i.test(href)) {
+                              const safeHref = safeLinkHref(typeof href === "string" ? href : undefined);
+                              if (!safeHref) return <>{children}</>;
+                              if (/^https?:\\/\\//i.test(safeHref) && /\\.(mp4|webm|mov)(?:$|[?#])/i.test(safeHref)) {
                                 return (
                                   <div className="generated-media-video">
-                                    <video className="generated-video" src={href} controls playsInline preload="metadata">
+                                    <video className="generated-video" src={safeHref} controls playsInline preload="metadata">
                                       Tu navegador no puede reproducir este vídeo.
                                     </video>
-                                    <a className="generated-image-download" href={href} download="aion-video.mp4" target="_blank" rel="noreferrer">
+                                    <a className="generated-image-download" href={safeHref} download="aion-video.mp4" target="_blank" rel="noopener noreferrer">
                                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>
                                       Descargar vídeo
                                     </a>
                                   </div>
                                 );
                               }
-                              return <a href={href} target="_blank" rel="noreferrer">{children}</a>;
+                              return <a href={safeHref} target="_blank" rel="noopener noreferrer">{children}</a>;
                             },
                           }}>{message.content}</ReactMarkdown>
                         )}
