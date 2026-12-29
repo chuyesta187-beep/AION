@@ -62,10 +62,16 @@ function CodeBlock({ code, language }: { code: string; language: string }) {
     <div className="aion-code-block">
       <div className="aion-code-header">
         <span>{language || "código"}</span>
-        <button type="button" onClick={copyCode} aria-label="Copiar código">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
-          {copied ? "Copiado" : "Copiar código"}
-        </button>
+        <div className="aion-code-actions">
+          <button type="button" onClick={() => downloadCode(code, language)} aria-label="Descargar código">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>
+            {language.toLowerCase() === "html" || language.toLowerCase() === "htm" ? "Descargar HTML" : "Descargar"}
+          </button>
+          <button type="button" onClick={copyCode} aria-label="Copiar código">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+            {copied ? "Copiado" : "Copiar código"}
+          </button>
+        </div>
       </div>
       <pre><code>{code}</code></pre>
     </div>
