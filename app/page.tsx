@@ -32,7 +32,11 @@ function linkifyPlainUrls(content: string) {
   // Conserva el contenido de código y no modifica enlaces Markdown ya existentes.
   return content.split(/(\x60{3}[\s\S]*?\x60{3}|\x60[^\x60]*\x60)/g).map((segment) => {
     if (segment.startsWith("\x60\x60\x60") || segment.startsWith("\x60")) return segment;
-    return segment.replace(/(^|[\s|])((?:(?:https?:\/\/|www\.)[^\s<>()[\]{}]+|[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s<>()[\]{}]*)?))/gi, (match, prefix: string, rawUrl: string) => {
+    // Convierte correos escritos como texto en enlaces que abren la aplicación de correo.
+    const withEmailLinks = segment.replace(/(^|[\s|])([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})(?=$|[\s|.,;:!?])/gi, (_match, prefix: string, email: string) => {
+      return prefix + "[" + email + "](mailto:" + email + ")";
+    });
+    return withEmailLinks.replace(/(^|[\s|])((?:(?:https?:\/\/|www\.)[^\s<>()[\]{}]+|[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s<>()[\]{}]*)?))/gi, (match, prefix: string, rawUrl: string) => {
       const trailing = rawUrl.match(/[.,;:!?]+$/)?.[0] || "";
       const url = trailing ? rawUrl.slice(0, -trailing.length) : rawUrl;
       if (!url || url.includes("|")) return match;
