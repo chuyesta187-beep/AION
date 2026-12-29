@@ -2,6 +2,7 @@
 
 import React, { FormEvent, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { createClient } from "@/lib/supabase/client";
 
 type Attachment = { id: string; file: File; previewUrl?: string };
@@ -44,7 +45,7 @@ function safeLinkHref(href?: string) {
   if (!href || /[\\u0000-\\u001f\\u007f]/.test(href)) return null;
   try {
     const raw = href.trim();
-    // Convierte dominios escritos sin protocolo en enlaces web reales.
+    // Reconoce dominios escritos sin protocolo y los abre como sitios HTTPS.
     const candidate = /^(?:www\\.)?[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?:[/:?#]|$)/i.test(raw) && !/^[a-z][a-z0-9+.-]*:/i.test(raw)
       ? `https://${raw}`
       : raw;
@@ -897,7 +898,7 @@ export default function Home() {
                           </div>
                         ) : null}
                         {message.content && (
-                          <ReactMarkdown components={{
+                          <ReactMarkdown remarkPlugins={[remarkGfm]} components={{
                             pre({ children }) {
                               const child = React.Children.toArray(children).find((item) => React.isValidElement(item));
                               if (React.isValidElement(child)) {
