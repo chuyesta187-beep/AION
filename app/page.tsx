@@ -4,6 +4,7 @@ import React, { FormEvent, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { createClient } from "@/lib/supabase/client";
+import AionStudio from "@/components/AionStudio";
 
 type Attachment = { id: string; file: File; previewUrl?: string };
 type MessageAttachment = { name: string; type: string; previewUrl?: string; dataUrl?: string };
@@ -885,6 +886,7 @@ export default function Home() {
         )}
       </header>
 
+      <AionStudio onPrompt={(value) => setInput(value)} onOpenSpace={openPersonalSpace} />
       <section className="chat-area" aria-label="Conversación AION">
         {messages.length === 0 ? (
           <div className="welcome">
