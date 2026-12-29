@@ -40,26 +40,51 @@ export async function POST(request: Request) {
       : rawDescription;
     if (!description || description.length > 5000) return NextResponse.json({ error: "Describe qué archivos debe incluir el ZIP (máximo 5000 caracteres)." }, { status: 400 });
 
-    const ai = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
-        temperature: 0.2,
-        max_tokens: 7000,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: "Eres un generador de archivos. Devuelve exclusivamente un objeto JSON válido con la forma {\"files\":[{\"path\":\"index.html\",\"content\":\"...\"}]}. Crea archivos completos y funcionales. Usa rutas relativas seguras, sin .., sin rutas absolutas, sin archivos binarios. Máximo 20 archivos y 1.5 MB de texto total. Incluye README.txt si ayuda. No añadas explicaciones fuera del JSON." },
-          { role: "user", content: description }
-        ]
-      }),
-      signal: AbortSignal.timeout(50000),
-    });
-    const data = await ai.json().catch(() => ({}));
-    if (!ai.ok) return NextResponse.json({ error: data.error?.message || "Groq no pudo generar los archivos." }, { status: 502 });
-    const raw = data.choices?.[0]?.message?.content;
+    const systemPrompt = "You generate project files. Return ONLY one valid JSON object. Required schema: {\\"files\\":[{\\"path\\":\\"index.html\\",\\"content\\":\\"complete file text\\"}]}. The files array must contain 3 to 8 complete, useful text files. Escape all JSON string characters correctly, including newlines as \\n and quotes as \\". Do not use Markdown fences. Use safe relative paths only; never use .. or absolute paths. Maximum 20 files and 1.5 MB total text. Do not include explanations.";
+    const configuredModel = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+    const models = [configuredModel, "llama-3.3-70b-versatile"].filter((model, index, all) => all.indexOf(model) === index);
+    let raw = "";
+    let generationError = "";
+    for (const model of models) {
+      try {
+        const ai = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model,
+            temperature: 0.1,
+            max_tokens: 6000,
+            response_format: { type: "json_object" },
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: description }
+            ]
+          }),
+          signal: AbortSignal.timeout(24000),
+        });
+        const data = await ai.json().catch(() => ({}));
+        if (!ai.ok) {
+          generationError = data.error?.message || `Groq HTTP ${ai.status}`;
+          console.error("AION ZIP model error:", model, generationError);
+          continue;
+        }
+        raw = typeof data.choices?.[0]?.message?.content === "string" ? data.choices[0].message.content : "";
+        if (raw.trim()) break;
+        generationError = "El modelo devolvió una respuesta vacía.";
+      } catch (error) {
+        generationError = error instanceof Error ? error.message : "Error de generación";
+        console.error("AION ZIP generation attempt failed:", model, generationError);
+      }
+    }
+    if (!raw.trim()) return NextResponse.json({ error: "No se pudieron generar los archivos en este momento. Inténtalo otra vez." }, { status: 502 });
     let parsed: any;
-    try { parsed = JSON.parse(raw); } catch { return NextResponse.json({ error: "La IA devolvió un formato de archivos inválido. Inténtalo otra vez." }, { status: 502 }); }
+    try {
+      const cleaned = raw.trim().replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/i, "");
+      parsed = JSON.parse(cleaned);
+    } catch {
+      console.error("AION ZIP invalid JSON response:", raw.slice(0, 1200));
+      return NextResponse.json({ error: "El generador devolvió archivos en un formato inválido. Inténtalo otra vez." }, { status: 502 });
+    }
     if (!Array.isArray(parsed.files) || parsed.files.length < 1 || parsed.files.length > 20) return NextResponse.json({ error: "La IA no devolvió una lista válida de archivos." }, { status: 502 });
 
     const zip = new JSZip();
