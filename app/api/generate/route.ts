@@ -47,6 +47,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Inicia sesión para generar imágenes." }, { status: 401 });
     }
 
+    const storageLimit = 262144000;
+    const { data: storedFiles, error: storageCheckError } = await supabase
+      .from("aion_user_files")
+      .select("size_bytes")
+      .eq("user_id", user.id);
+    if (storageCheckError) {
+      console.error("Error comprobando espacio AION:", storageCheckError.message);
+      return NextResponse.json({ error: "No se pudo comprobar tu espacio personal. Inténtalo de nuevo." }, { status: 500 });
+    }
+    const storageUsed = (storedFiles || []).reduce((sum, file) => sum + Number(file.size_bytes || 0), 0);
+    if (storageUsed >= storageLimit) {
+      return NextResponse.json({
+        error: "Tu espacio de 250 MB está lleno. Elimina uno o varios archivos en «Mi espacio» para volver a generar imágenes.",
+        storageFull: true,
+        used: storageUsed,
+        limit: storageLimit,
+      }, { status: 507 });
+    }
+
     const { data: quota, error: quotaError } = await supabase.rpc("aion_consume_generation", {
       p_generation_type: "image",
     });
@@ -101,9 +120,19 @@ export async function POST(request: Request) {
     }
 
     const imageBuffer = Buffer.from(imageBase64, "base64");
+    const remainingStorage = storageLimit - storageUsed;
+    if (imageBuffer.length > remainingStorage) {
+      return NextResponse.json({
+        error: "La imagen supera el espacio que te queda. Elimina archivos en «Mi espacio» para poder guardarla y generar más.",
+        storageFull: true,
+        used: storageUsed,
+        limit: storageLimit,
+      }, { status: 507 });
+    }
+
     const path = `${user.id}/${crypto.randomUUID()}.png`;
     const { error: uploadError } = await supabase.storage
-      .from("aion-generations")
+      .from("aion-user-files")
       .upload(path, imageBuffer, {
         contentType: "image/png",
         cacheControl: "3600",
@@ -112,22 +141,51 @@ export async function POST(request: Request) {
 
     if (uploadError) {
       console.error("Error guardando generación:", uploadError.message);
-      return NextResponse.json({ error: "Se generó la imagen, pero no se pudo guardar en tu biblioteca." }, { status: 500 });
+      const isStorageLimit = uploadError.message.includes("file size") || uploadError.message.includes("exceeded");
+      return NextResponse.json({
+        error: isStorageLimit
+          ? "Tu espacio de 250 MB está lleno. Elimina archivos en «Mi espacio» para continuar."
+          : "Se generó la imagen, pero no se pudo guardar en tu espacio personal.",
+        storageFull: isStorageLimit,
+      }, { status: isStorageLimit ? 507 : 500 });
+    }
+
+    const fileName = `aion-imagen-${new Date().toISOString().replace(/[:.]/g, "-")}.png`;
+    const { error: recordError } = await supabase.from("aion_user_files").insert({
+      user_id: user.id,
+      storage_path: path,
+      file_name: fileName,
+      mime_type: "image/png",
+      size_bytes: imageBuffer.length,
+    });
+    if (recordError) {
+      await supabase.storage.from("aion-user-files").remove([path]);
+      const isStorageLimit = recordError.message.includes("AION_STORAGE_LIMIT");
+      return NextResponse.json({
+        error: isStorageLimit
+          ? "Tu espacio de 250 MB está lleno. Elimina archivos en «Mi espacio» para continuar."
+          : "La imagen se generó, pero no se pudo registrar en tu espacio personal.",
+        storageFull: isStorageLimit,
+      }, { status: 507 });
     }
 
     const { data: signed, error: signedError } = await supabase.storage
-      .from("aion-generations")
+      .from("aion-user-files")
       .createSignedUrl(path, 60 * 60 * 24 * 7);
 
     if (signedError || !signed?.signedUrl) {
       console.error("Error creando enlace de generación:", signedError?.message);
-      return NextResponse.json({ error: "La imagen se guardó, pero no se pudo crear el enlace para verla." }, { status: 500 });
+      return NextResponse.json({ error: "La imagen se guardó en «Mi espacio», pero no se pudo crear el enlace para verla." }, { status: 500 });
     }
 
+    const newUsed = storageUsed + imageBuffer.length;
     return NextResponse.json({
       url: signed.signedUrl,
       type: "image",
       contentType: "image/png",
+      savedToSpace: true,
+      storageUsed: newUsed,
+      storageLimit,
       remaining: quota.remaining,
       limit: quota.limit,
     });
