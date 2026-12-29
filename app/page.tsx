@@ -825,7 +825,7 @@ export default function Home() {
                 <section className="sidebar-section sidebar-chats">
                   <div className="sidebar-heading"><span>RECIENTES</span><i /></div>
                   {historyError && <div className="sidebar-empty" role="alert">{historyError}</div>}
-                  {conversations.filter((conversation) => !archivedChats.includes(conversation.id)).length > 0 ? [...conversations.filter((conversation) => !archivedChats.includes(conversation.id)).sort((a,b) => Number(pinnedChats.includes(b.id))-Number(pinnedChats.includes(a.id))), ...conversations.filter((conversation) => archivedChats.includes(conversation.id))].map((conversation) => (
+                  {conversations.length > 0 ? [...conversations.filter((conversation) => !archivedChats.includes(conversation.id)).sort((a,b) => Number(pinnedChats.includes(b.id))-Number(pinnedChats.includes(a.id))), ...conversations.filter((conversation) => archivedChats.includes(conversation.id))].map((conversation) => (
                     <div className="sidebar-chat-row" key={conversation.id}>
                       <button className="sidebar-history-item" type="button" onClick={() => openConversation(conversation.id)} aria-current={activeConversationId === conversation.id ? "page" : undefined}>
                         <svg className="aion-menu-icon history-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span>{conversation.title || "Conversación"}</span>
