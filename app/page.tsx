@@ -42,12 +42,11 @@ function linkifyPlainUrls(content: string) {
 }
 
 function safeLinkHref(href?: string) {
-  if (!href || /[\\u0000-\\u001f\\u007f]/.test(href)) return null;
+  if (!href || /[\u0000-\u001f\u007f]/.test(href)) return null;
   try {
     const raw = href.trim();
-    // Reconoce dominios escritos sin protocolo y los abre como sitios HTTPS.
-    const candidate = /^(?:www\\.)?[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?:[/:?#]|$)/i.test(raw) && !/^[a-z][a-z0-9+.-]*:/i.test(raw)
-      ? `https://${raw}`
+    const candidate = /^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/:?#]|$)/i.test(raw) && !/^[a-z][a-z0-9+.-]*:/i.test(raw)
+      ? \`https://\${raw}\`
       : raw;
     const parsed = new URL(candidate, window.location.origin);
     if (["http:", "https:", "mailto:", "tel:"].includes(parsed.protocol)) {
