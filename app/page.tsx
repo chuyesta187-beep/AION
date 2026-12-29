@@ -524,8 +524,8 @@ export default function Home() {
     if (loading) return;
 
     // Detecta solicitudes de creación de ZIP y genera un archivo descargable.
-    if (attachments.length === 0 && /\\b(genera|generame|genérame|crea|créame|haz|hazme|arma|prepara)\\b.{0,100}\\b(zip|archivo comprimido|proyecto en zip)\\b/i.test(text)) {
-      const description = text.replace(/^.*?\\b(?:zip|archivo comprimido|proyecto en zip)\\b/i, "").trim() || text;
+    if (attachments.length === 0 && /\b(genera|generame|genérame|crea|créame|haz|hazme|arma|prepara)\b.{0,100}\b(zip|archivo comprimido|proyecto en zip)\b/i.test(text)) {
+      const description = text.replace(/^.*?\b(?:zip|archivo comprimido|proyecto en zip)\b/i, "").trim() || text;
       const requestDescription = description.length > 12 ? description : text;
       const nextMessages: Message[] = [...messages, { role: "user", content: text }];
       setMessages(nextMessages);
@@ -535,7 +535,7 @@ export default function Home() {
         const response = await fetch("/api/files/zip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ description: requestDescription }) });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "No se pudo generar el ZIP.");
-        setMessages([...nextMessages, { role: "assistant", content: `He creado **${result.name}** con ${result.files} archivos. [Descargar ZIP](${result.url})\\n\\nSe guardó en tu espacio personal de AION.` }]);
+        setMessages([...nextMessages, { role: "assistant", content: `He creado **${result.name}** con ${result.files} archivos. [Descargar ZIP](${result.url})\n\nSe guardó en tu espacio personal de AION.` }]);
       } catch (error) {
         setMessages([...nextMessages, { role: "assistant", content: error instanceof Error ? error.message : "No se pudo crear el ZIP." }]);
       } finally { setLoading(false); }
