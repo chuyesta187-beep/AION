@@ -1076,3 +1076,104 @@ button, textarea { font: inherit; }
 .aion-studio-item button{align-self:flex-start;border:0;background:transparent;color:#ff9292;padding:5px 0;cursor:pointer;font-size:12px}
 .aion-studio-search{margin-top:4px}
 @media(max-width:560px){.aion-studio{padding:0 12px 8px}.aion-studio-launch{font-size:11px;padding:8px 10px}.aion-studio-backdrop{padding:8px}.aion-studio-panel{max-height:96dvh;border-radius:15px}.aion-studio-content{padding:16px}.aion-studio-grid{grid-template-columns:1fr}.aion-studio-panel nav{padding:9px}}
+
+
+/* Centro de AION: acceso integrado al menú y panel adaptable. */
+.aion-studio { display:block; width:100%; margin:5px 0 0; }
+.aion-studio .aion-studio-launch {
+  width:100%; min-height:42px; justify-content:flex-start; gap:12px;
+  padding:8px 11px; border:0; border-radius:10px; background:transparent;
+  color:#dedee7; font:inherit; font-size:13px; text-align:left; cursor:pointer;
+  box-shadow:none; transition:background .18s ease,color .18s ease;
+}
+.aion-studio .aion-studio-launch:hover { background:rgba(255,255,255,.075); color:#fff; transform:none; }
+.aion-studio .aion-studio-launch .aion-menu-icon { width:19px; height:19px; flex:0 0 19px; color:#a9a6ff; }
+.aion-studio .aion-studio-launch em { margin-left:auto; color:#8984dc; font-size:9px; font-style:normal; letter-spacing:.09em; }
+.aion-studio-backdrop {
+  position:fixed; z-index:120; inset:0; display:grid; place-items:center;
+  padding:clamp(12px,3vw,28px); background:rgba(3,5,12,.72);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  animation:aion-studio-fade .18s ease both;
+}
+.aion-studio-panel {
+  width:min(760px,100%); max-height:min(86dvh,820px); overflow:hidden;
+  display:flex; flex-direction:column; color:#f5f5fb;
+  border:1px solid rgba(180,184,255,.17); border-radius:24px;
+  background:linear-gradient(145deg,#151827 0%,#10131f 58%,#0c0f19 100%);
+  box-shadow:0 28px 100px rgba(0,0,0,.58),inset 0 1px rgba(255,255,255,.05);
+  animation:aion-studio-rise .24s cubic-bezier(.2,.8,.2,1) both;
+}
+.aion-studio-panel>header {
+  min-height:88px; padding:21px 25px; border-bottom:1px solid rgba(255,255,255,.08);
+  background:linear-gradient(110deg,rgba(116,119,255,.11),transparent 65%);
+}
+.aion-studio-panel>header strong { font-size:19px; letter-spacing:-.35px; }
+.aion-studio-panel>header small { margin-top:5px; color:#9298ad; font-size:12px; }
+.aion-studio-panel>header>button {
+  width:36px; height:36px; border:1px solid rgba(255,255,255,.1); border-radius:11px;
+  background:rgba(255,255,255,.045); color:#bfc3d5; font-size:23px; cursor:pointer;
+}
+.aion-studio-panel>nav {
+  display:flex; gap:6px; flex:0 0 auto; overflow-x:auto; padding:12px 18px;
+  border-bottom:1px solid rgba(255,255,255,.07); scrollbar-width:none;
+  background:rgba(5,8,17,.28);
+}
+.aion-studio-panel>nav::-webkit-scrollbar { display:none; }
+.aion-studio-panel>nav button {
+  min-height:38px; flex:0 0 auto; padding:0 14px; border:1px solid transparent;
+  border-radius:10px; background:transparent; color:#9da3b7; font-size:12px;
+  white-space:nowrap; cursor:pointer; transition:.18s ease;
+}
+.aion-studio-panel>nav button:hover { color:#fff; background:rgba(255,255,255,.055); }
+.aion-studio-panel>nav button.active {
+  color:#e5e5ff; border-color:rgba(139,140,255,.24);
+  background:rgba(116,119,255,.14);
+}
+.aion-studio-content { overflow-y:auto; padding:clamp(19px,3.5vw,30px); scrollbar-width:thin; scrollbar-color:#454a66 transparent; }
+.aion-studio-content h2 { margin:0 0 21px; color:#f4f5ff; font-size:clamp(20px,3vw,25px); letter-spacing:-.65px; }
+.aion-studio-grid { gap:12px; }
+.aion-studio-grid>button {
+  min-height:110px; padding:19px; border:1px solid rgba(255,255,255,.085);
+  border-radius:17px; background:linear-gradient(145deg,#1a2030,#151a27);
+  text-align:left; transition:border-color .18s ease,background .18s ease,transform .18s ease;
+}
+.aion-studio-grid>button:hover { border-color:rgba(148,151,255,.42); background:#20263a; transform:translateY(-2px); }
+.aion-studio-grid>button.chosen { border-color:#8588ff; background:linear-gradient(145deg,rgba(111,115,255,.2),#1b2033); box-shadow:inset 0 0 0 1px rgba(137,140,255,.12); }
+.aion-studio-grid>button b { font-size:15px; }
+.aion-studio-grid>button span { color:#aab0c3; font-size:13px; line-height:1.6; }
+.aion-studio-hint { color:#969db2; font-size:13px; line-height:1.6; }
+.aion-studio-primary {
+  min-height:48px; padding:0 19px; border:1px solid rgba(172,174,255,.3);
+  border-radius:13px; background:linear-gradient(110deg,#777aff,#6668e9);
+  color:#fff; font-size:14px; font-weight:650; box-shadow:0 8px 25px rgba(91,94,220,.2);
+  cursor:pointer; transition:filter .18s ease,transform .18s ease;
+}
+.aion-studio-primary:hover { filter:brightness(1.09); transform:translateY(-1px); }
+.aion-studio-content label { display:flex; flex-direction:column; gap:8px; margin:0 0 15px; color:#b9bfd2; font-size:12px; }
+.aion-studio-content label input,.aion-studio-content label textarea,.aion-studio-search {
+  width:100%; min-height:45px; padding:11px 13px; border:1px solid rgba(255,255,255,.1);
+  border-radius:12px; outline:none; background:#111624; color:#f3f4fb; font:inherit;
+}
+.aion-studio-content label textarea { min-height:100px; resize:vertical; }
+.aion-studio-content label input:focus,.aion-studio-content label textarea:focus,.aion-studio-search:focus { border-color:#777aff; }
+.aion-studio-item { margin-top:11px; padding:14px; border:1px solid rgba(255,255,255,.08); border-radius:13px; background:rgba(255,255,255,.035); }
+.aion-studio-item b { display:block; color:#f2f3fb; font-size:13px; }
+.aion-studio-item span { display:block; margin-top:5px; color:#9ca3b7; font-size:11px; line-height:1.5; overflow-wrap:anywhere; }
+.aion-studio-item button { margin-top:9px; border:0; background:transparent; color:#ff9b9b; font-size:12px; cursor:pointer; }
+.aion-studio-search { margin:15px 0 4px; }
+.aion-studio-status { color:#a9e2c5; font-size:12px; }
+@keyframes aion-studio-fade { from {opacity:0} to {opacity:1} }
+@keyframes aion-studio-rise { from {opacity:0;transform:translateY(10px) scale(.985)} to {opacity:1;transform:translateY(0) scale(1)} }
+@media(max-width:600px) {
+  .aion-studio-backdrop { padding:8px; place-items:center; }
+  .aion-studio-panel { width:100%; max-height:calc(100dvh - 20px); border-radius:19px; }
+  .aion-studio-panel>header { min-height:76px; padding:17px 18px; }
+  .aion-studio-panel>nav { padding:9px 11px; gap:4px; }
+  .aion-studio-panel>nav button { min-height:36px; padding:0 11px; font-size:11px; }
+  .aion-studio-content { padding:19px 16px 23px; }
+  .aion-studio-grid { grid-template-columns:1fr; }
+  .aion-studio-grid>button { min-height:88px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .aion-studio-backdrop,.aion-studio-panel { animation:none; }
+}
