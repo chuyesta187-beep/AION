@@ -14,7 +14,8 @@
     "react-markdown": "^9.0.3",
     "@supabase/ssr": "^0.6.1",
     "@huggingface/inference": "^4.6.1",
-    "jszip": "^3.10.1"
+    "jszip": "^3.10.1",
+    "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
     "@types/node": "^20.17.0",
