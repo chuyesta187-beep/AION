@@ -929,3 +929,49 @@ button, textarea { font: inherit; }
 @media (max-width: 600px) {
   .message.assistant > .assistant-message-body > .message-actions { margin-top: 6px; }
 }
+
+
+/* Acabado monocromático: menú de adjuntos y generación coherentes con AION. */
+.attach-menu {
+  width: 236px;
+  padding: 7px;
+  border: 1px solid #292929;
+  border-radius: 17px;
+  background: #050505;
+  box-shadow: 0 18px 48px rgba(0,0,0,.72);
+}
+.attach-menu button {
+  gap: 12px;
+  padding: 10px 11px;
+  border-radius: 11px;
+  color: #f5f5f5;
+  font-size: 15px;
+  transition: background .16s ease;
+}
+.attach-menu button:hover,
+.attach-menu button:focus-visible { background: #191919; outline: none; }
+.attach-menu-icon {
+  width: 39px;
+  height: 39px;
+  flex-basis: 39px;
+  border: 1px solid #303030;
+  border-radius: 12px;
+  background: #101010;
+  color: #fff;
+}
+.attach-menu-icon svg { width: 20px; height: 20px; }
+.composer {
+  border-color: #303030;
+  background: #050505;
+  box-shadow: 0 8px 28px rgba(0,0,0,.24);
+}
+.composer:focus-within { border-color: #777; }
+.generation-mode {
+  border-color: #393939;
+  background: #111;
+  color: #fff;
+}
+.generation-mode button:hover { background: #252525; color: #fff; }
+@media (max-width: 600px) {
+  .attach-menu { width: min(236px, calc(100vw - 70px)); }
+}
