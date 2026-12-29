@@ -975,3 +975,47 @@ button, textarea { font: inherit; }
 @media (max-width: 600px) {
   .attach-menu { width: min(236px, calc(100vw - 70px)); }
 }
+
+
+.personal-space-panel {
+  width: min(560px, calc(100vw - 28px));
+  max-height: min(78vh, 720px);
+  overflow: auto;
+  border: 1px solid #303030;
+  border-radius: 18px;
+  background: #090909;
+  color: #f5f5f5;
+  padding: 20px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.55);
+}
+.personal-space-panel header,
+.personal-space-panel header > div,
+.personal-space-meter > div,
+.personal-space-list article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.personal-space-panel header strong { display:block; font-size:19px; }
+.personal-space-panel header span,
+.personal-space-list small { display:block; color:#999; font-size:12px; margin-top:4px; }
+.personal-space-panel header > button,
+.personal-space-list article > button {
+  border:0; background:transparent; color:#aaa; font-size:23px; cursor:pointer;
+}
+.personal-space-meter { margin:22px 0 16px; }
+.personal-space-meter > div { color:#aaa; font-size:12px; margin-bottom:8px; }
+.personal-space-meter i { display:block; height:7px; border-radius:9px; background:#292929; overflow:hidden; }
+.personal-space-meter b { display:block; height:100%; background:#eee; border-radius:9px; }
+.personal-space-upload {
+  width:100%; padding:12px; border:1px solid #454545; border-radius:11px;
+  background:#f1f1f1; color:#080808; font-weight:600; cursor:pointer;
+}
+.personal-space-list { margin-top:14px; }
+.personal-space-list article { padding:12px 2px; border-bottom:1px solid #242424; }
+.personal-space-list article > div { min-width:0; flex:1; }
+.personal-space-list article strong { display:block; overflow-wrap:anywhere; font-size:13px; }
+.personal-space-list article a { color:#fff; font-size:13px; text-decoration:underline; }
+.personal-space-empty { color:#999; text-align:center; padding:24px 0; font-size:13px; }
+.personal-space-panel [role="alert"] { color:#ff9292; font-size:13px; }
