@@ -849,8 +849,14 @@ export default function Home() {
                                   </div>
                                 );
                               }
-                              if (typeof children === "string" && children.trim() === "Descargar ZIP") {
-                                return <a className="generated-image-download" href={safeHref} download="aion-proyecto.zip">{children}</a>;
+                              const linkLabel = React.Children.toArray(children).map((child) => typeof child === "string" || typeof child === "number" ? String(child) : "").join("").trim();
+                              if (linkLabel.toLowerCase() === "descargar zip") {
+                                return (
+                                  <a className="generated-image-download zip-download-button" href={safeHref} download="aion-proyecto.zip" rel="noopener noreferrer">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>
+                                    Descargar ZIP
+                                  </a>
+                                );
                               }
                               return <a href={safeHref} target="_self" rel="noopener noreferrer">{children}</a>;
                             },
