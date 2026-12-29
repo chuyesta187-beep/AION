@@ -537,7 +537,7 @@ export default function Home() {
         const response = await fetch("/api/files/zip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ description: requestDescription }) });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "No se pudo generar el ZIP.");
-        setMessages([...nextMessages, { role: "assistant", content: `He creado **${result.name}** con ${result.files} archivos. [Descargar ZIP](${result.url})\n\nSe guardó en tu espacio personal de AION.` }]);
+        setMessages([...nextMessages, { role: "assistant", content: `[Descargar ZIP](${result.url})` }]);
       } catch (error) {
         setMessages([...nextMessages, { role: "assistant", content: error instanceof Error ? error.message : "No se pudo crear el ZIP." }]);
       } finally { setLoading(false); }
@@ -843,6 +843,9 @@ export default function Home() {
                                     </a>
                                   </div>
                                 );
+                              }
+                              if (typeof children === "string" && children.trim() === "Descargar ZIP") {
+                                return <a className="generated-image-download" href={safeHref} download="aion-proyecto.zip" target="_blank" rel="noopener noreferrer">{children}</a>;
                               }
                               return <a href={safeHref} target="_blank" rel="noopener noreferrer">{children}</a>;
                             },
