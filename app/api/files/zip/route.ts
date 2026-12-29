@@ -40,7 +40,7 @@ export async function POST(request: Request) {
       : rawDescription;
     if (!description || description.length > 5000) return NextResponse.json({ error: "Describe qué archivos debe incluir el ZIP (máximo 5000 caracteres)." }, { status: 400 });
 
-    const systemPrompt = "You generate project files. Return ONLY one valid JSON object. Required schema: {\\"files\\":[{\\"path\\":\\"index.html\\",\\"content\\":\\"complete file text\\"}]}. The files array must contain 3 to 8 complete, useful text files. Escape all JSON string characters correctly, including newlines as \\n and quotes as \\". Do not use Markdown fences. Use safe relative paths only; never use .. or absolute paths. Maximum 20 files and 1.5 MB total text. Do not include explanations.";
+    const systemPrompt = String.raw`You generate project files. Return ONLY one valid JSON object. Required schema: {"files":[{"path":"index.html","content":"complete file text"}]}. The files array must contain 3 to 8 complete, useful text files. Escape all JSON string characters correctly, including newlines as \n and quotes as \". Do not use Markdown fences. Use safe relative paths only; never use .. or absolute paths. Maximum 20 files and 1.5 MB total text. Do not include explanations.`;
     const configuredModel = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
     const models = [configuredModel, "llama-3.3-70b-versatile"].filter((model, index, all) => all.indexOf(model) === index);
     let raw = "";
