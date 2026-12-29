@@ -72,6 +72,25 @@ function CodeBlock({ code, language }: { code: string; language: string }) {
   );
 }
 
+function downloadCode(code: string, language: string) {
+  const extensionMap: Record<string, string> = {
+    html: "html", htm: "html", css: "css", javascript: "js", js: "js",
+    typescript: "ts", ts: "ts", jsx: "jsx", tsx: "tsx", json: "json",
+    python: "py", py: "py", sql: "sql", bash: "sh", shell: "sh",
+  };
+  const extension = extensionMap[language.toLowerCase()] || "txt";
+  const filename = extension === "html" ? "index.html" : `aion-code.${extension}`;
+  const blob = new Blob([code], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -304,6 +323,37 @@ export default function Home() {
       // Scrolling is optional; it must never interrupt the chat.
     }
   }, [messages, loading]);
+
+  async function copyMessage(value: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = value;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+  }
+
+  function toggleReadAloud(value: string, index: number) {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (speakingIndex === index) {
+      window.speechSynthesis.cancel();
+      setSpeakingIndex(null);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(cleanTextForSpeech(value));
+    utterance.lang = "es-CO";
+    utterance.onend = () => setSpeakingIndex(null);
+    utterance.onerror = () => setSpeakingIndex(null);
+    setSpeakingIndex(index);
+    window.speechSynthesis.speak(utterance);
+  }
 
   function addFiles(fileList: FileList | null) {
     if (!fileList) return;
@@ -666,8 +716,39 @@ export default function Home() {
                   ) : null}
                   {message.content && (
                     message.role === "assistant"
-                      ? <ReactMarkdown>{message.content}</ReactMarkdown>
+                      ? (
+                        <ReactMarkdown components={{
+                          pre({ children }) {
+                            const child = React.Children.toArray(children).find((item) => React.isValidElement(item));
+                            if (React.isValidElement(child)) {
+                              const props = child.props as { className?: string; children?: React.ReactNode };
+                              const language = props.className?.match(/language-([\\w-]+)/)?.[1] || "código";
+                              const code = String(props.children ?? "").replace(/\\n$/, "");
+                              return <CodeBlock code={code} language={language} />;
+                            }
+                            return <pre>{children}</pre>;
+                          },
+                        }}>{message.content}</ReactMarkdown>
+                      )
                       : <p>{message.content}</p>
+                  )}
+                  {message.role === "assistant" && message.content && (
+                    <div className="message-actions" aria-label="Acciones del mensaje">
+                      <button type="button" title="Copiar respuesta" aria-label="Copiar respuesta" onClick={() => copyMessage(message.content)}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+                      </button>
+                      <button type="button" title={speakingIndex === index ? "Detener lectura" : "Leer en voz alta"} aria-label={speakingIndex === index ? "Detener lectura" : "Leer en voz alta"} className={speakingIndex === index ? "selected" : ""} onClick={() => toggleReadAloud(message.content, index)}>
+                        {speakingIndex === index
+                          ? <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                          : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M17 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></svg>}
+                      </button>
+                      <button type="button" title="Buena respuesta" aria-label="Buena respuesta" className={messageFeedback[index] === "like" ? "selected" : ""} onClick={() => setMessageFeedback((current) => ({ ...current, [index]: current[index] === "like" ? undefined as never : "like" }))}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v10H4a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM7 20h9.2a2 2 0 0 0 2-1.6l1.5-7A2 2 0 0 0 17.8 9H13l.7-3.2A2.3 2.3 0 0 0 11.5 3L7 10z"/></svg>
+                      </button>
+                      <button type="button" title="Mala respuesta" aria-label="Mala respuesta" className={messageFeedback[index] === "dislike" ? "selected" : ""} onClick={() => setMessageFeedback((current) => ({ ...current, [index]: current[index] === "dislike" ? undefined as never : "dislike" }))}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V4H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zM7 4h9.2a2 2 0 0 1 2 1.6l1.5 7a2 2 0 0 1-1.9 2.4H13l.7 3.2a2.3 2.3 0 0 1-2.2 2.8L7 14z"/></svg>
+                      </button>
+                    </div>
                   )}
                 </div>
               </article>
