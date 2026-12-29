@@ -106,6 +106,11 @@ export default function Home() {
   const [openedImage, setOpenedImage] = useState<string | null>(null);
   const [attachMenuOpen, setAttachMenuOpen] = useState(false);
   const [mainMenuOpen, setMainMenuOpen] = useState(false);
+  const [spaceOpen, setSpaceOpen] = useState(false);
+  const [spaceFiles, setSpaceFiles] = useState<Array<{id:string;file_name:string;mime_type:string;size_bytes:number;url:string|null}>>([]);
+  const [spaceUsed, setSpaceUsed] = useState(0);
+  const [spaceError, setSpaceError] = useState("");
+  const [spaceLoading, setSpaceLoading] = useState(false);
   const [introVisible, setIntroVisible] = useState(true);
   const [authInitialized, setAuthInitialized] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -125,6 +130,7 @@ export default function Home() {
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const photosInputRef = useRef<HTMLInputElement>(null);
   const filesInputRef = useRef<HTMLInputElement>(null);
+  const spaceInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!supabase) {
@@ -465,6 +471,51 @@ export default function Home() {
     }
   }
 
+  async function openPersonalSpace() {
+    setSpaceOpen(true);
+    setMainMenuOpen(false);
+    setSpaceLoading(true);
+    setSpaceError("");
+    try {
+      const response = await fetch("/api/files");
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "No se pudo cargar tu espacio.");
+      setSpaceFiles(data.files || []);
+      setSpaceUsed(Number(data.used || 0));
+    } catch (error) {
+      setSpaceError(error instanceof Error ? error.message : "Error al cargar archivos.");
+    } finally { setSpaceLoading(false); }
+  }
+
+  async function uploadToPersonalSpace(file?: File) {
+    if (!file) return;
+    setSpaceLoading(true);
+    setSpaceError("");
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const response = await fetch("/api/files", { method: "POST", body: form });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "No se pudo guardar el archivo.");
+      await openPersonalSpace();
+    } catch (error) {
+      setSpaceError(error instanceof Error ? error.message : "Error al subir archivo.");
+    } finally { setSpaceLoading(false); }
+  }
+
+  async function deletePersonalFile(id: string) {
+    if (!confirm("¿Eliminar este archivo de tu espacio personal?")) return;
+    setSpaceLoading(true);
+    try {
+      const response = await fetch("/api/files", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "No se pudo eliminar.");
+      await openPersonalSpace();
+    } catch (error) {
+      setSpaceError(error instanceof Error ? error.message : "Error al eliminar.");
+    } finally { setSpaceLoading(false); }
+  }
+
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (generationMode) { await generateMedia(); return; }
@@ -700,6 +751,7 @@ export default function Home() {
                 <section className="sidebar-section">
                   <div className="sidebar-heading"><span>ESPACIO AION</span><i /></div>
                   <button className="sidebar-item" type="button" onClick={() => setMainMenuOpen(false)}><svg className="aion-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20.5 8v8L12 21.2 3.5 16V8z"/><path d="m8 12 2.5 2.5L16.5 8.5"/></svg><span>AION</span><em>IA</em></button>
+                  <button className="sidebar-item" type="button" onClick={openPersonalSpace}><svg className="aion-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2h9v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7V5a2 2 0 0 1 2-2h5l2 2h7"/></svg><span>Mi espacio</span><em>250 MB</em></button>
 
                 </section>
                 <section className="sidebar-section sidebar-chats">
@@ -911,6 +963,16 @@ export default function Home() {
         </button>
       </form>
       <p className="disclaimer">AION puede cometer errores. Comprueba la información importante.</p>
+      {spaceOpen && <div className="image-lightbox" role="dialog" aria-modal="true" aria-label="Mi espacio" onClick={() => setSpaceOpen(false)}>
+        <section className="personal-space-panel" onClick={(event) => event.stopPropagation()}>
+          <header><div><strong>Mi espacio</strong><span>Archivos privados · 250 MB</span></div><button type="button" onClick={() => setSpaceOpen(false)} aria-label="Cerrar">×</button></header>
+          <div className="personal-space-meter"><div><span>{(spaceUsed / 1048576).toFixed(1)} MB usados</span><span>250 MB</span></div><i><b style={{width:`${Math.min(100, spaceUsed / 262144000 * 100)}%`}} /></i></div>
+          <button type="button" className="personal-space-upload" onClick={() => spaceInputRef.current?.click()}>＋ Guardar archivo</button>
+          <input ref={spaceInputRef} className="file-input" type="file" onChange={(event) => uploadToPersonalSpace(event.target.files?.[0])} />
+          {spaceError && <p role="alert">{spaceError}</p>}
+          {spaceLoading ? <p>Cargando...</p> : spaceFiles.length ? <div className="personal-space-list">{spaceFiles.map(file => <article key={file.id}><div><strong>{file.file_name}</strong><small>{(file.size_bytes / 1048576).toFixed(2)} MB</small></div><a href={file.url || "#"} target="_blank" rel="noopener noreferrer">Abrir</a><button type="button" onClick={() => deletePersonalFile(file.id)} aria-label={`Eliminar ${file.file_name}`}>×</button></article>)}</div> : <p className="personal-space-empty">Todavía no tienes archivos guardados.</p>}
+        </section>
+      </div>}
       {openedImage && <div className="image-lightbox" role="dialog" aria-modal="true" aria-label="Imagen ampliada" onClick={() => setOpenedImage(null)}><button type="button" className="image-lightbox-close" onClick={() => setOpenedImage(null)} aria-label="Cerrar imagen">×</button><img src={openedImage} alt="Imagen ampliada" onClick={(event) => event.stopPropagation()} /></div>}
     </main>
   );
