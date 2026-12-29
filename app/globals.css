@@ -636,6 +636,12 @@ button, textarea { font: inherit; }
   letter-spacing: 0;
   cursor: pointer;
 }
+.aion-code-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+@media (max-width: 420px) {
+  .aion-code-header { align-items: flex-start; }
+  .aion-code-actions { justify-content: flex-end; gap: 5px; }
+  .aion-code-header button { padding: 5px 7px; font-size: 10px; }
+}
 .aion-code-header button:hover { border-color: #666; background: #292929; }
 .aion-code-header button svg {
   width: 14px; height: 14px; fill: none; stroke: currentColor;
