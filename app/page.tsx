@@ -524,8 +524,8 @@ export default function Home() {
     if (loading) return;
 
     // Detecta la intención de pedir un ZIP aunque el usuario lo exprese de distintas formas.
-    const zipIntent = /\b(?:dame|da me|regálame|regalame|pásame|pasame|envíame|enviame|mándame|mandame|compárteme|comparteme|quiero|necesito|puedes|podrías|podrias|haz|hazme|créame|creame|crea|genera|genérame|generame|arma|ármame|armame|prepara|prepárame|preparame|comprime|empaqueta|exporta|descarga|descárgame|descargame)\b[\\s\\S]{0,140}\b(?:zip|\.zip|archivo comprimido|archivo zip|proyecto en zip)\b/i.test(text)
-      || /\b(?:zip|\.zip|archivo comprimido|archivo zip|proyecto en zip)\b[\\s\\S]{0,100}\b(?:dame|regálame|regalame|pásame|pasame|envíame|enviame|quiero|necesito|hazme|créame|creame|genera|crea|prepara|arma|comprime|empaqueta|exporta)\b/i.test(text);
+    const zipIntent = /\b(?:dame|da me|regálame|regalame|pásame|pasame|envíame|enviame|mándame|mandame|compárteme|comparteme|quiero|necesito|puedes|podrías|podrias|haz|hazme|créame|creame|crea|genera|genérame|generame|arma|ármame|armame|prepara|prepárame|preparame|comprime|empaqueta|exporta|descarga|descárgame|descargame)\b[\s\S]{0,140}\b(?:zip|\.zip|archivo comprimido|archivo zip|proyecto en zip)\b/i.test(text)
+      || /\b(?:zip|\.zip|archivo comprimido|archivo zip|proyecto en zip)\b[\s\S]{0,100}\b(?:dame|regálame|regalame|pásame|pasame|envíame|enviame|quiero|necesito|hazme|créame|creame|genera|crea|prepara|arma|comprime|empaqueta|exporta)\b/i.test(text);
     if (attachments.length === 0 && zipIntent) {
       // Envía la petición completa para no perder detalles escritos antes o después de "ZIP".
       const requestDescription = text;
