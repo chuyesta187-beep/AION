@@ -1035,3 +1035,12 @@ button, textarea { font: inherit; }
 .chat-context-menu .chat-menu-delete { color:#ff7777; }
 .chat-pinned-mark { flex:0 0 auto; margin-left:auto; color:#aaa; font-size:9px; }
 @media (hover:none) { .chat-more-button { opacity:1; } }
+
+
+/* Markdown GFM: tablas legibles y enlaces claramente interactivos. */
+.message-content table { width:100%; border-collapse:collapse; display:block; max-width:100%; overflow-x:auto; margin:14px 0; font-size:13px; }
+.message-content th,.message-content td { border:1px solid #353535; padding:9px 10px; text-align:left; vertical-align:top; min-width:110px; }
+.message-content th { background:#202024; color:#fff; font-weight:650; }
+.message-content tr:nth-child(even) td { background:rgba(255,255,255,.025); }
+.message-content a:not(.generated-image-download) { color:#69aaff; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; overflow-wrap:anywhere; cursor:pointer; pointer-events:auto; }
+.message-content a:not(.generated-image-download):hover { color:#9bc8ff; }
