@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { InferenceClient } from "@huggingface/inference";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 export async function POST(request: Request) {
   try {
@@ -126,12 +126,35 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     const detail = error instanceof Error ? error.message : "Error desconocido";
-    console.error("Error de generación AION:", detail);
-    const status = /rate limit|too many requests|429/i.test(detail) ? 429 : 502;
+    const safeDetail = detail
+      .replace(/hf_[A-Za-z0-9._-]+/g, "[TOKEN OCULTO]")
+      .replace(/Bearer\\s+\\S+/gi, "Bearer [OCULTO]")
+      .slice(0, 500);
+    console.error("Error de generación AION:", {
+      message: safeDetail,
+      name: error instanceof Error ? error.name : "UnknownError",
+    });
+
+    const isRateLimit = /rate limit|too many requests|\\b429\\b/i.test(detail);
+    const isAuth = /unauthorized|forbidden|\\b401\\b|\\b403\\b|invalid token|authentication/i.test(detail);
+    const isCredits = /payment required|insufficient credits|billing|\\b402\\b|quota exceeded/i.test(detail);
+    const isTimeout = /timeout|timed out|aborted|\\b504\\b/i.test(detail);
+    const isModel = /model.*(not found|not supported|unavailable)|provider.*(not found|not supported|unavailable)/i.test(detail);
+    const status = isRateLimit ? 429 : isAuth ? 401 : isCredits ? 402 : isTimeout ? 504 : 502;
+    const reason = isRateLimit
+      ? "Hugging Face está recibiendo demasiadas solicitudes. Inténtalo más tarde."
+      : isAuth
+        ? "El token de Hugging Face no tiene autorización para usar este servicio. Revisa sus permisos."
+        : isCredits
+          ? "La cuenta de Hugging Face no tiene créditos disponibles para esta generación."
+          : isTimeout
+            ? "La generación tardó más de lo permitido. Inténtalo de nuevo."
+            : isModel
+              ? "El modelo o proveedor de generación no está disponible actualmente."
+              : "Hugging Face no pudo completar la generación.";
     return NextResponse.json({
-      error: status === 429
-        ? "Hugging Face está ocupado. Espera un momento e inténtalo de nuevo."
-        : "No se pudo completar la generación. Comprueba los créditos y el acceso de Hugging Face e inténtalo de nuevo.",
+      error: reason,
+      diagnostic: process.env.NODE_ENV === "development" ? safeDetail : undefined,
     }, { status });
   }
 }
