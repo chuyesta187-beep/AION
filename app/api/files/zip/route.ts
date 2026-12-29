@@ -34,7 +34,10 @@ export async function POST(request: Request) {
     }
     if (!process.env.GROQ_API_KEY) return NextResponse.json({ error: "La generación de archivos necesita GROQ_API_KEY." }, { status: 503 });
     const body = await request.json();
-    const description = typeof body.description === "string" ? body.description.trim() : "";
+    const rawDescription = typeof body.description === "string" ? body.description.trim() : "";
+    const description = /^(?:dame|regálame|regalame|quiero|necesito|hazme|pásame|pasame)\s+(?:un\s+)?(?:archivo\s+)?(?:\.zip|zip)(?:\s+por\s+favor)?[.! ]*$/i.test(rawDescription)
+      ? "Crea un proyecto web sencillo, completo y funcional desde cero. Incluye index.html, styles.css, script.js y README.txt. Diseña una página de presentación moderna con navegación, una sección principal, tarjetas informativas y un botón interactivo. No hagas preguntas; elige un tema creativo por tu cuenta."
+      : rawDescription;
     if (!description || description.length > 5000) return NextResponse.json({ error: "Describe qué archivos debe incluir el ZIP (máximo 5000 caracteres)." }, { status: 400 });
 
     const ai = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -79,7 +82,7 @@ export async function POST(request: Request) {
       await supabase.storage.from("aion-user-files").remove([path]);
       return NextResponse.json({ error: recordError.message.includes("AION_STORAGE_LIMIT") ? "Tu espacio de 250 MB está lleno." : "No se pudo registrar el ZIP en tu espacio." }, { status: 507 });
     }
-    const { data: signed, error: signedError } = await supabase.storage.from("aion-user-files").createSignedUrl(path, 60 * 60 * 24);
+    const { data: signed, error: signedError } = await supabase.storage.from("aion-user-files").createSignedUrl(path, 60 * 60 * 24, { download: "aion-proyecto.zip" });
     if (signedError || !signed?.signedUrl) return NextResponse.json({ error: "El ZIP se guardó, pero no se pudo crear el enlace de descarga." }, { status: 500 });
     const { data: rows } = await supabase.from("aion_user_files").select("size_bytes").eq("user_id", auth.user.id);
     const used = (rows || []).reduce((sum, row) => sum + Number(row.size_bytes || 0), 0);
