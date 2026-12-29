@@ -46,7 +46,7 @@ function safeLinkHref(href?: string) {
   try {
     const raw = href.trim();
     const candidate = /^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/:?#]|$)/i.test(raw) && !/^[a-z][a-z0-9+.-]*:/i.test(raw)
-      ? \`https://\${raw}\`
+      ? `https://${raw}`
       : raw;
     const parsed = new URL(candidate, window.location.origin);
     if (["http:", "https:", "mailto:", "tel:"].includes(parsed.protocol)) {
