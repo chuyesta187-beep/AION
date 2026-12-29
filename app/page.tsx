@@ -257,7 +257,10 @@ export default function Home() {
       return;
     }
     if (action === "files" || action === "search") {
-      const { data, error } = await supabase.from("aion_messages").select("content,attachments").eq("conversation_id", conversation.id).eq("user_id", userId).order("created_at", { ascending: true });
+      const client = supabase;
+      const ownerId = userId;
+      if (!client || !ownerId) { alert("Inicia sesión para consultar este chat."); return; }
+      const { data, error } = await client.from("aion_messages").select("content,attachments").eq("conversation_id", conversation.id).eq("user_id", ownerId).order("created_at", { ascending: true });
       if (error) { alert("No se pudo consultar este chat."); return; }
       if (action === "files") {
         const files = (data || []).flatMap((message: any) => Array.isArray(message.attachments) ? message.attachments.map((file: any) => file.name) : []);
@@ -276,10 +279,13 @@ export default function Home() {
       return;
     }
     if (action === "delete") {
+      const client = supabase;
+      const ownerId = userId;
+      if (!client || !ownerId) { alert("Inicia sesión para eliminar este chat."); return; }
       if (!confirm(`¿Eliminar «${conversation.title || "Conversación"}» y sus mensajes? Esta acción no se puede deshacer.`)) return;
-      const { error: messagesError } = await supabase.from("aion_messages").delete().eq("conversation_id", conversation.id).eq("user_id", userId);
+      const { error: messagesError } = await client.from("aion_messages").delete().eq("conversation_id", conversation.id).eq("user_id", ownerId);
       if (messagesError) { alert("No se pudieron eliminar los mensajes."); return; }
-      const { error } = await supabase.from("aion_conversations").delete().eq("id", conversation.id).eq("user_id", userId);
+      const { error } = await client.from("aion_conversations").delete().eq("id", conversation.id).eq("user_id", ownerId);
       if (error) { alert("No se pudo eliminar el chat."); return; }
       setConversations((items) => items.filter((item) => item.id !== conversation.id));
       setPinnedChats((items) => items.filter((id) => id !== conversation.id));
