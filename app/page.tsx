@@ -744,6 +744,36 @@ export default function Home() {
                               }
                               return <pre>{children}</pre>;
                             },
+                            img({ src, alt }) {
+                              if (typeof src !== "string" || !src) return null;
+                              return (
+                                <div className="generated-image-wrap">
+                                  <button type="button" className="generated-image-open" onClick={() => setOpenedImage(src)} aria-label="Ampliar imagen generada">
+                                    <img src={src} alt={alt || "Imagen generada por AION"} loading="lazy" />
+                                  </button>
+                                  <a className="generated-image-download" href={src} download="aion-imagen.png" target="_blank" rel="noreferrer">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>
+                                    Descargar imagen
+                                  </a>
+                                </div>
+                              );
+                            },
+                            a({ href, children }) {
+                              if (typeof href === "string" && /\\.(mp4|webm|mov)(?:$|[?#])/i.test(href)) {
+                                return (
+                                  <div className="generated-media-video">
+                                    <video className="generated-video" src={href} controls playsInline preload="metadata">
+                                      Tu navegador no puede reproducir este vídeo.
+                                    </video>
+                                    <a className="generated-image-download" href={href} download="aion-video.mp4" target="_blank" rel="noreferrer">
+                                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>
+                                      Descargar vídeo
+                                    </a>
+                                  </div>
+                                );
+                              }
+                              return <a href={href} target="_blank" rel="noreferrer">{children}</a>;
+                            },
                           }}>{message.content}</ReactMarkdown>
                         )}
                       </div>
