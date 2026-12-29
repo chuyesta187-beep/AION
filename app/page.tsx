@@ -719,7 +719,7 @@ export default function Home() {
                 {message.role === "assistant" && <img src="/aion-logo.svg" alt="" className="message-mark" />}
                 {message.role === "assistant" ? (
                   <div className="assistant-message-body">
-                  <div className={message.role === "user" ? "user-message-content" : "message-content"}>
+                  <div className="message-content">
                     {message.attachments?.length ? (
                       <div className="message-attachments">
                         {message.attachments.map((file, fileIndex) => (
