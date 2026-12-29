@@ -474,8 +474,9 @@ export default function Home() {
 
     // Detecta solicitudes directas de creación de imágenes sin obligar a elegir el menú +.
     if (attachments.length === 0) {
-      const imageIntent = /\b(crea|crear|genera|generar|haz|hacer|dibuja|dibujar|produce|producir|renderiza|renderizar)\b.{0,90}\b(imagen|imágenes|foto|fotografía|ilustración|dibujo|poster|póster|logo)\b/i.test(text)
-        || /\b(imagen|foto|fotografía|ilustración)\b.{0,50}\b(crea|genera|haz|dibuja)\b/i.test(text);
+      const imageIntent = /\b(crea|crear|genera|generar|haz|hacer|hazme|dibújame|dibuja|dibujar|ilustra|ilustrar|diseña|diseñar|imagina|renderiza|renderizar)\b.{0,140}\b(imagen|imágenes|foto|fotografía|ilustración|dibujo|póster|poster|logo|imagen|avatar|fondo|paisaje|personaje)\b/i.test(text)
+        || /\b(imagen|foto|fotografía|ilustración|dibujo|logo|avatar|fondo)\b.{0,80}\b(crea|genera|haz|dibuja|diseña)\b/i.test(text)
+        || /^(dibuja|dibújame|hazme|créame|crea|genera|genérame|ilustra|diseña)\b/i.test(text);
       if (imageIntent) {
         await generateMedia(text, "image");
         return;
