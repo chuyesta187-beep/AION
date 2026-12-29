@@ -1044,3 +1044,35 @@ button, textarea { font: inherit; }
 .message-content tr:nth-child(even) td { background:rgba(255,255,255,.025); }
 .message-content a:not(.generated-image-download) { color:#69aaff; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; overflow-wrap:anywhere; cursor:pointer; pointer-events:auto; }
 .message-content a:not(.generated-image-download):hover { color:#9bc8ff; }
+
+
+/* Centro de AION: estilos aislados para las nuevas herramientas. */
+.aion-studio{width:100%;max-width:850px;margin:0 auto;padding:0 22px 10px;display:flex;justify-content:flex-end;flex:0 0 auto}
+.aion-studio-launch{border:1px solid #292d40;background:#111522;color:#dce0ff;border-radius:11px;padding:9px 13px;font-size:12px;font-weight:650;cursor:pointer}
+.aion-studio-launch:hover{border-color:#747cff;background:#171c2d}
+.aion-studio-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:16px}
+.aion-studio-panel{width:min(720px,100%);max-height:min(760px,92dvh);overflow:auto;background:#10131d;border:1px solid #30364a;border-radius:20px;box-shadow:0 24px 90px #000b;color:#f5f6ff}
+.aion-studio-panel>header{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid #252a3a}
+.aion-studio-panel>header strong{display:block;font-size:17px}.aion-studio-panel>header small{display:block;color:#9299ad;margin-top:4px}
+.aion-studio-panel>header button{border:0;background:transparent;color:#dce0ef;font-size:26px;cursor:pointer}
+.aion-studio-panel nav{display:flex;gap:7px;padding:12px 16px;overflow-x:auto;border-bottom:1px solid #252a3a}
+.aion-studio-panel nav button{white-space:nowrap;border:1px solid transparent;background:transparent;color:#aeb5c8;padding:9px 11px;border-radius:9px;font-size:12px;cursor:pointer}
+.aion-studio-panel nav button.active{background:#202641;border-color:#3c4770;color:#fff}
+.aion-studio-content{padding:22px;display:flex;flex-direction:column;gap:14px}
+.aion-studio-content h2{font-size:20px;margin:0 0 3px}.aion-studio-content p{color:#aeb5c8;line-height:1.55;margin:0}
+.aion-studio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.aion-studio-grid>button{display:flex;flex-direction:column;gap:8px;text-align:left;padding:15px;border:1px solid #2b3042;border-radius:12px;background:#151a28;color:#f5f6ff;cursor:pointer}
+.aion-studio-grid>button.chosen{border-color:#858cff;background:#1d2340}
+.aion-studio-grid>button b{font-size:14px}.aion-studio-grid>button span{font-size:12px;line-height:1.5;color:#aeb5c8}
+.aion-studio-content label{display:flex;flex-direction:column;gap:7px;color:#cdd2e3;font-size:13px}
+.aion-studio-content input,.aion-studio-content textarea{width:100%;border:1px solid #30364a;border-radius:10px;background:#0b0e16;color:#fff;padding:12px;outline:none}
+.aion-studio-content textarea{min-height:86px;resize:vertical}
+.aion-studio-content input:focus,.aion-studio-content textarea:focus{border-color:#8188ff}
+.aion-studio-primary{align-self:flex-start;border:0;border-radius:10px;background:#747cff;color:white;padding:12px 16px;font-weight:700;cursor:pointer}
+.aion-studio-hint{font-size:12px;color:#929bb3!important}
+.aion-studio-status{font-size:13px;color:#a7e5bd!important}
+.aion-studio-item{display:flex;flex-direction:column;gap:5px;padding:13px;border:1px solid #292f41;border-radius:10px;background:#151a28}
+.aion-studio-item b{font-size:13px}.aion-studio-item span{font-size:12px;line-height:1.5;color:#aeb5c8;overflow-wrap:anywhere}
+.aion-studio-item button{align-self:flex-start;border:0;background:transparent;color:#ff9292;padding:5px 0;cursor:pointer;font-size:12px}
+.aion-studio-search{margin-top:4px}
+@media(max-width:560px){.aion-studio{padding:0 12px 8px}.aion-studio-launch{font-size:11px;padding:8px 10px}.aion-studio-backdrop{padding:8px}.aion-studio-panel{max-height:96dvh;border-radius:15px}.aion-studio-content{padding:16px}.aion-studio-grid{grid-template-columns:1fr}.aion-studio-panel nav{padding:9px}}
