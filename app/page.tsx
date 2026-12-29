@@ -641,6 +641,41 @@ export default function Home() {
         )}
       </header>
 
+      <section className="chat-area" aria-label="Conversación AION">
+        {messages.length === 0 ? (
+          <div className="welcome">
+            <img src="/aion-logo.svg" alt="" className="welcome-mark" />
+            <h1>¿En qué puedo ayudarte?</h1>
+          </div>
+        ) : (
+          <div className="messages">
+            {messages.map((message, index) => (
+              <article className={message.role === "user" ? "message user" : "message assistant"} key={index}>
+                {message.role === "assistant" && <img src="/aion-logo.svg" alt="" className="message-mark" />}
+                <div className={message.role === "user" ? "user-message-content" : "message-content"}>
+                  {message.attachments?.length ? (
+                    <div className="message-attachments">
+                      {message.attachments.map((file, fileIndex) => (
+                        file.previewUrl ? (
+                          <img key={fileIndex} src={file.previewUrl} alt={file.name} />
+                        ) : (
+                          <span className="attachment-file-icon" key={fileIndex}>{file.name}</span>
+                        )
+                      ))}
+                    </div>
+                  ) : null}
+                  {message.content && (
+                    message.role === "assistant"
+                      ? <ReactMarkdown>{message.content}</ReactMarkdown>
+                      : <p>{message.content}</p>
+                  )}
+                </div>
+              </article>
+            ))}
+            <div ref={bottomRef} />
+          </div>
+        )}
+      </section>
       {historyError && <div className="sidebar-empty" role="alert" style={{ maxWidth: 720, margin: "0 auto 10px", color: "#ff8b8b" }}>{historyError}</div>}
       <form className="composer" onSubmit={sendMessage}>
         <input ref={cameraInputRef} className="file-input" type="file" accept="image/*" capture="environment" onChange={(event) => addFiles(event.target.files)} aria-label="Tomar una foto" />
