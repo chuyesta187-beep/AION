@@ -806,8 +806,8 @@ export default function Home() {
                               const child = React.Children.toArray(children).find((item) => React.isValidElement(item));
                               if (React.isValidElement(child)) {
                                 const props = child.props as { className?: string; children?: React.ReactNode };
-                                const language = props.className?.match(/language-([\\w-]+)/)?.[1] || "código";
-                                const code = String(props.children ?? "").replace(/\\n$/, "");
+                                const language = props.className?.match(/language-([\w-]+)/)?.[1] || "código";
+                                const code = String(props.children ?? "").replace(/\n$/, "");
                                 return <CodeBlock code={code} language={language} />;
                               }
                               return <pre>{children}</pre>;
