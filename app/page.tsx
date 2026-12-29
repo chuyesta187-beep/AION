@@ -829,7 +829,7 @@ export default function Home() {
                             a({ href, children }) {
                               const safeHref = safeLinkHref(typeof href === "string" ? href : undefined);
                               if (!safeHref) return <>{children}</>;
-                              if (/^https?:\\/\\//i.test(safeHref) && /\\.(mp4|webm|mov)(?:$|[?#])/i.test(safeHref)) {
+                              if (/^https?:\/\//i.test(safeHref) && /\.(mp4|webm|mov)(?:$|[?#])/i.test(safeHref)) {
                                 return (
                                   <div className="generated-media-video">
                                     <video className="generated-video" src={safeHref} controls playsInline preload="metadata">
