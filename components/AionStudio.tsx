@@ -69,7 +69,7 @@ export default function AionStudio({ onPrompt, onOpenSpace }: Props) {
 
   const filtered = projects.filter(p => (p.name + " " + p.note).toLowerCase().includes(search.toLowerCase()));
   return <section className="aion-studio">
-    <button type="button" className="sidebar-item aion-studio-launch" onClick={() => { setOpen(true); setTab("Modos IA"); }}><svg className="aion-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg><span>Centro de AION</span><em>TOOLS</em></button>
+    <button type="button" className="sidebar-item aion-studio-launch" onClick={() => { setOpen(true); setTab("Modos IA"); }}><svg className="aion-menu-icon aion-studio-glyph" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.8 28.2 9.4v13.2L16 29.2 3.8 22.6V9.4L16 2.8Z"/><path d="m10 21.5 6-12 6 12M12.5 17h7"/><circle cx="25.7" cy="6.3" r="2.1"/></svg><span>Centro de AION</span><em>TOOLS</em></button>
     {open && <div className="aion-studio-backdrop" onClick={() => setOpen(false)}>
       <div className="aion-studio-panel" role="dialog" aria-modal="true" aria-label="Centro de AION" onClick={e => e.stopPropagation()}>
         <header><div><strong>Centro de AION</strong><small>Herramientas y espacio de trabajo</small></div><button type="button" onClick={() => setOpen(false)} aria-label="Cerrar">×</button></header>
