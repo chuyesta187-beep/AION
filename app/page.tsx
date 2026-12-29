@@ -29,10 +29,15 @@ function cleanTextForSpeech(value: string) {
 function safeLinkHref(href?: string) {
   if (!href || /[\\u0000-\\u001f\\u007f]/.test(href)) return null;
   try {
-    const parsed = new URL(href, window.location.origin);
+    const raw = href.trim();
+    // Convierte dominios escritos sin protocolo en enlaces web reales.
+    const candidate = /^(?:www\\.)?[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?:[/:?#]|$)/i.test(raw) && !/^[a-z][a-z0-9+.-]*:/i.test(raw)
+      ? `https://${raw}`
+      : raw;
+    const parsed = new URL(candidate, window.location.origin);
     if (["http:", "https:", "mailto:", "tel:"].includes(parsed.protocol)) {
       if ((parsed.protocol === "http:" || parsed.protocol === "https:") && !parsed.hostname) return null;
-      return href;
+      return parsed.href;
     }
   } catch {
     return null;
@@ -845,9 +850,9 @@ export default function Home() {
                                 );
                               }
                               if (typeof children === "string" && children.trim() === "Descargar ZIP") {
-                                return <a className="generated-image-download" href={safeHref} download="aion-proyecto.zip" target="_blank" rel="noopener noreferrer">{children}</a>;
+                                return <a className="generated-image-download" href={safeHref} download="aion-proyecto.zip">{children}</a>;
                               }
-                              return <a href={safeHref} target="_blank" rel="noopener noreferrer">{children}</a>;
+                              return <a href={safeHref} target="_self" rel="noopener noreferrer">{children}</a>;
                             },
                           }}>{message.content}</ReactMarkdown>
                         )}
