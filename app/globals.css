@@ -1177,3 +1177,50 @@ button, textarea { font: inherit; }
 @media(prefers-reduced-motion:reduce) {
   .aion-studio-backdrop,.aion-studio-panel { animation:none; }
 }
+
+
+/* Identidad monocromática del Centro de AION. */
+.aion-studio .aion-studio-launch { color:#e8e8e8!important; background:transparent!important; border:1px solid transparent!important; }
+.aion-studio .aion-studio-launch:hover { color:#fff!important; background:#1b1b1b!important; border-color:#303030!important; }
+.aion-studio .aion-studio-launch .aion-studio-glyph { width:21px; height:21px; color:#fff!important; fill:none; stroke:currentColor; stroke-width:1.55; stroke-linecap:round; stroke-linejoin:round; }
+.aion-studio .aion-studio-launch em { color:#888!important; }
+.aion-studio-backdrop { background:rgba(0,0,0,.82)!important; backdrop-filter:blur(15px); }
+.aion-studio-panel {
+  background:#090909!important; color:#f5f5f5!important;
+  border:1px solid #333!important; border-radius:22px!important;
+  box-shadow:0 30px 100px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.025)!important;
+}
+.aion-studio-panel>header { background:#0d0d0d!important; border-color:#252525!important; }
+.aion-studio-panel>header strong { color:#fff!important; letter-spacing:-.5px; }
+.aion-studio-panel>header small { color:#858585!important; }
+.aion-studio-panel>header>button { color:#eee!important; background:#171717!important; border-color:#333!important; }
+.aion-studio-panel>nav { background:#0b0b0b!important; border-color:#252525!important; }
+.aion-studio-panel>nav button { color:#929292!important; border-color:transparent!important; }
+.aion-studio-panel>nav button:hover { color:#fff!important; background:#191919!important; }
+.aion-studio-panel>nav button.active { color:#fff!important; background:#202020!important; border-color:#454545!important; }
+.aion-studio-content h2 { color:#fff!important; }
+.aion-studio-grid>button,.aion-studio-item {
+  background:linear-gradient(145deg,#171717,#111)!important;
+  border:1px solid #303030!important; color:#f5f5f5!important;
+}
+.aion-studio-grid>button:hover { background:#202020!important; border-color:#666!important; }
+.aion-studio-grid>button.chosen { background:#222!important; border-color:#aaa!important; box-shadow:inset 0 0 0 1px #555!important; }
+.aion-studio-grid>button b,.aion-studio-item b { color:#fff!important; }
+.aion-studio-grid>button span,.aion-studio-item span,.aion-studio-hint { color:#a0a0a0!important; }
+.aion-studio-primary {
+  background:#f2f2f2!important; color:#080808!important; border:1px solid #fff!important;
+  box-shadow:none!important; font-weight:700;
+}
+.aion-studio-primary:hover { background:#d8d8d8!important; filter:none!important; }
+.aion-studio-content label { color:#c5c5c5!important; }
+.aion-studio-content label input,.aion-studio-content label textarea,.aion-studio-search {
+  color:#fff!important; background:#111!important; border-color:#333!important;
+}
+.aion-studio-content label input:focus,.aion-studio-content label textarea:focus,.aion-studio-search:focus { border-color:#aaa!important; }
+.aion-studio-item button { color:#c2c2c2!important; }
+.aion-studio-status { color:#ddd!important; }
+@media(max-width:600px) {
+ .aion-studio-panel { border-radius:18px!important; }
+ .aion-studio-content { padding:20px 16px 24px!important; }
+ .aion-studio-grid>button { min-height:84px; }
+}
