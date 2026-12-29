@@ -54,10 +54,12 @@ export async function POST(request: Request) {
       console.error("Error de límite AION:", quotaError.message);
       return NextResponse.json({ error: "No se pudo comprobar tu límite de generación. Inténtalo de nuevo." }, { status: 500 });
     }
-    if (!quota?.allowed) {
+    const dailyImageLimit = 5;
+    const usedToday = Number(quota?.limit) - Number(quota?.remaining);
+    if (!quota?.allowed || !Number.isFinite(usedToday) || usedToday > dailyImageLimit) {
       return NextResponse.json({
-        error: `Has alcanzado el límite de ${quota.limit} imágenes cada 24 horas. Vuelve a intentarlo cuando se libere un espacio.`,
-        quota,
+        error: `Has alcanzado el límite de ${dailyImageLimit} imágenes cada 24 horas. Vuelve a intentarlo cuando se libere un espacio.`,
+        quota: { ...quota, limit: dailyImageLimit, remaining: Math.max(0, dailyImageLimit - Math.max(0, usedToday)) },
       }, { status: 429 });
     }
 
