@@ -30,9 +30,9 @@ function cleanTextForSpeech(value: string) {
 function linkifyPlainUrls(content: string) {
   // Convierte URLs escritas directamente en el mensaje en enlaces Markdown.
   // Respeta bloques y fragmentos de código y no altera destinos de enlaces existentes.
-  return content.split(/(```[\\s\\S]*?```|`[^`]*`)/g).map((segment) => {
+  return content.split(/(```[\s\S]*?```|`[^`]*`)/g).map((segment) => {
     if (segment.startsWith("```") || segment.startsWith("`")) return segment;
-    return segment.replace(/(^|[\\s|])((?:https?:\\/\\/|www\\.)[^\\s<>()[\\]{}]+)/gi, (match, prefix: string, rawUrl: string) => {
+    return segment.replace(/(^|[\s|])((?:https?:\/\/|www\.)[^\s<>()[\]{}]+)/gi, (match, prefix: string, rawUrl: string) => {
       const trailing = rawUrl.match(/[.,;:!?]+$/)?.[0] || "";
       const url = trailing ? rawUrl.slice(0, -trailing.length) : rawUrl;
       if (!url || url.includes("|")) return match;
