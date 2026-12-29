@@ -102,7 +102,7 @@ export default function Home() {
   const [input, setInput] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [loading, setLoading] = useState(false);
-  const [generationMode, setGenerationMode] = useState<"image" | "video" | null>(null);
+  const [generationMode, setGenerationMode] = useState<"image" | null>(null);
   const [openedImage, setOpenedImage] = useState<string | null>(null);
   const [attachMenuOpen, setAttachMenuOpen] = useState(false);
   const [mainMenuOpen, setMainMenuOpen] = useState(false);
@@ -398,7 +398,7 @@ export default function Home() {
     return canvas.toDataURL("image/jpeg", 0.78);
   }
 
-  async function generateMedia(requestedPrompt?: string, requestedMode?: "image" | "video") {
+  async function generateMedia(requestedPrompt?: string, requestedMode?: "image") {
     const prompt = (requestedPrompt ?? input).trim();
     const mode = requestedMode ?? generationMode;
     if (!prompt || loading || !mode) return;
@@ -445,9 +445,7 @@ export default function Home() {
       const data: { url?: string; error?: string } = await response.json();
       if (!response.ok || !data.url) throw new Error(data.error || "No se pudo generar el archivo.");
 
-      const resultText = mode === "image"
-        ? `![Imagen generada por AION](${data.url})`
-        : `[Vídeo generado por AION](${data.url})`;
+      const resultText = `![Imagen generada por AION](${data.url})`;
       const assistantMessage: Message = { role: "assistant", content: resultText };
       setMessages((current) => [...current, assistantMessage]);
       await saveMessage(ensuredConversationId, assistantMessage, ownerId);
@@ -474,14 +472,12 @@ export default function Home() {
     if (!text && attachments.length === 0) return;
     if (loading) return;
 
-    // Detecta solicitudes directas de creación para usar Hugging Face sin obligar a elegir el menú +.
+    // Detecta solicitudes directas de creación de imágenes sin obligar a elegir el menú +.
     if (attachments.length === 0) {
       const imageIntent = /\b(crea|crear|genera|generar|haz|hacer|dibuja|dibujar|produce|producir|renderiza|renderizar)\b.{0,90}\b(imagen|imágenes|foto|fotografía|ilustración|dibujo|poster|póster|logo)\b/i.test(text)
         || /\b(imagen|foto|fotografía|ilustración)\b.{0,50}\b(crea|genera|haz|dibuja)\b/i.test(text);
-      const videoIntent = /\b(crea|crear|genera|generar|haz|hacer|produce|producir|renderiza|renderizar)\b.{0,90}\b(vídeo|video|clip|animación)\b/i.test(text)
-        || /\b(vídeo|video|clip|animación)\b.{0,50}\b(crea|genera|haz)\b/i.test(text);
-      if (imageIntent || videoIntent) {
-        await generateMedia(text, videoIntent ? "video" : "image");
+      if (imageIntent) {
+        await generateMedia(text, "image");
         return;
       }
     }
@@ -842,14 +838,11 @@ export default function Home() {
               <button type="button" role="menuitem" onClick={() => { setGenerationMode("image"); setAttachMenuOpen(false); }}>
                 <span className="attach-menu-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m4 17 5-5 3 3 3-4 5 6"/></svg></span><span>Generar imagen</span>
               </button>
-              <button type="button" role="menuitem" onClick={() => { setGenerationMode("video"); setAttachMenuOpen(false); }}>
-                <span className="attach-menu-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></span><span>Generar vídeo</span>
-              </button>
             </div>
           )}
         </div>
         <div className="composer-main">
-          {generationMode && <div className="generation-mode"><span>{generationMode === "image" ? "Generar imagen" : "Generar vídeo"}</span><button type="button" onClick={() => setGenerationMode(null)} aria-label="Cancelar generación">×</button></div>}
+          {generationMode && <div className="generation-mode"><span>Generar imagen</span><button type="button" onClick={() => setGenerationMode(null)} aria-label="Cancelar generación">×</button></div>}
           {attachments.length > 0 && (
             <div className="attachment-list">
               {attachments.map(({ id, file }) => (
@@ -877,7 +870,7 @@ export default function Home() {
                 event.currentTarget.form?.requestSubmit();
               }
             }}
-            placeholder={generationMode ? (generationMode === "image" ? "Describe la imagen que quieres crear..." : "Describe el vídeo que quieres crear...") : "Escribe un mensaje..."}
+            placeholder={generationMode ? "Describe la imagen que quieres crear..." : "Escribe un mensaje..."}
             aria-label="Escribe un mensaje"
             rows={1}
           />
