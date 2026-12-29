@@ -121,6 +121,9 @@ export default function Home() {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [chatMenuId, setChatMenuId] = useState<string | null>(null);
+  const [pinnedChats, setPinnedChats] = useState<string[]>([]);
+  const [archivedChats, setArchivedChats] = useState<string[]>([]);
   const [historyError, setHistoryError] = useState("");
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
@@ -210,6 +213,64 @@ export default function Home() {
     })));
     setActiveConversationId(conversationId);
     setMainMenuOpen(false);
+  }
+
+  useEffect(() => {
+    try {
+      setPinnedChats(JSON.parse(localStorage.getItem("aion-pinned-chats") || "[]"));
+      setArchivedChats(JSON.parse(localStorage.getItem("aion-archived-chats") || "[]"));
+    } catch { /* Preferencias locales opcionales. */ }
+  }, []);
+
+  useEffect(() => { localStorage.setItem("aion-pinned-chats", JSON.stringify(pinnedChats)); }, [pinnedChats]);
+  useEffect(() => { localStorage.setItem("aion-archived-chats", JSON.stringify(archivedChats)); }, [archivedChats]);
+
+  async function runChatMenuAction(action: string, conversation: Conversation) {
+    setChatMenuId(null);
+    if (action === "share") {
+      const shareUrl = `${window.location.origin}/?chat=${conversation.id}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: conversation.title || "Chat de AION", text: "Mira esta conversación de AION", url: shareUrl }); } catch { /* El usuario puede cancelar. */ }
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
+        alert("Enlace copiado.");
+      }
+      return;
+    }
+    if (action === "pin" || action === "home") {
+      setPinnedChats((items) => items.includes(conversation.id) ? items.filter((id) => id !== conversation.id) : [conversation.id, ...items]);
+      return;
+    }
+    if (action === "files" || action === "search") {
+      const { data, error } = await supabase.from("aion_messages").select("content,attachments").eq("conversation_id", conversation.id).eq("user_id", userId).order("created_at", { ascending: true });
+      if (error) { alert("No se pudo consultar este chat."); return; }
+      if (action === "files") {
+        const files = (data || []).flatMap((message: any) => Array.isArray(message.attachments) ? message.attachments.map((file: any) => file.name) : []);
+        alert(files.length ? "Archivos cargados:\n" + files.join("\n") : "Este chat no tiene archivos cargados.");
+      } else {
+        const query = window.prompt("¿Qué quieres buscar en este chat?");
+        if (!query?.trim()) return;
+        const matches = (data || []).filter((message: any) => String(message.content || "").toLowerCase().includes(query.toLowerCase()));
+        alert(matches.length ? `Encontré ${matches.length} mensaje(s) con «${query}».` : "No encontré coincidencias.");
+        if (matches.length) await openConversation(conversation.id);
+      }
+      return;
+    }
+    if (action === "archive") {
+      setArchivedChats((items) => items.includes(conversation.id) ? items.filter((id) => id !== conversation.id) : [...items, conversation.id]);
+      return;
+    }
+    if (action === "delete") {
+      if (!confirm(`¿Eliminar «${conversation.title || "Conversación"}» y sus mensajes? Esta acción no se puede deshacer.`)) return;
+      const { error: messagesError } = await supabase.from("aion_messages").delete().eq("conversation_id", conversation.id).eq("user_id", userId);
+      if (messagesError) { alert("No se pudieron eliminar los mensajes."); return; }
+      const { error } = await supabase.from("aion_conversations").delete().eq("id", conversation.id).eq("user_id", userId);
+      if (error) { alert("No se pudo eliminar el chat."); return; }
+      setConversations((items) => items.filter((item) => item.id !== conversation.id));
+      setPinnedChats((items) => items.filter((id) => id !== conversation.id));
+      setArchivedChats((items) => items.filter((id) => id !== conversation.id));
+      if (activeConversationId === conversation.id) { setMessages([]); setActiveConversationId(null); }
+    }
   }
 
   async function saveMessage(conversationId: string, message: Message, ownerId: string | null = userId) {
@@ -764,10 +825,24 @@ export default function Home() {
                 <section className="sidebar-section sidebar-chats">
                   <div className="sidebar-heading"><span>RECIENTES</span><i /></div>
                   {historyError && <div className="sidebar-empty" role="alert">{historyError}</div>}
-                  {conversations.length > 0 ? conversations.map((conversation) => (
-                    <button className="sidebar-history-item" type="button" key={conversation.id} onClick={() => openConversation(conversation.id)} aria-current={activeConversationId === conversation.id ? "page" : undefined}>
-                      <svg className="aion-menu-icon history-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>{conversation.title || "Conversación"}
-                    </button>
+                  {conversations.filter((conversation) => !archivedChats.includes(conversation.id)).length > 0 ? [...conversations.filter((conversation) => !archivedChats.includes(conversation.id)).sort((a,b) => Number(pinnedChats.includes(b.id))-Number(pinnedChats.includes(a.id))), ...conversations.filter((conversation) => archivedChats.includes(conversation.id))].map((conversation) => (
+                    <div className="sidebar-chat-row" key={conversation.id}>
+                      <button className="sidebar-history-item" type="button" onClick={() => openConversation(conversation.id)} aria-current={activeConversationId === conversation.id ? "page" : undefined}>
+                        <svg className="aion-menu-icon history-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span>{conversation.title || "Conversación"}</span>
+                        {pinnedChats.includes(conversation.id) && <small className="chat-pinned-mark">Fijado</small>}
+                        {archivedChats.includes(conversation.id) && <small className="chat-pinned-mark">Archivado</small>}
+                      </button>
+                      <button className="chat-more-button" type="button" aria-label={`Opciones de ${conversation.title || "conversación"}`} aria-expanded={chatMenuId === conversation.id} onClick={() => setChatMenuId((current) => current === conversation.id ? null : conversation.id)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button>
+                      {chatMenuId === conversation.id && <div className="chat-context-menu" role="menu">
+                        <button type="button" role="menuitem" onClick={() => runChatMenuAction("share", conversation)}>Compartir</button>
+                        <button type="button" role="menuitem" onClick={() => runChatMenuAction("pin", conversation)}>{pinnedChats.includes(conversation.id) ? "Desfijar" : "Fijar"}</button>
+                        <button type="button" role="menuitem" onClick={() => runChatMenuAction("files", conversation)}>Archivos cargados</button>
+                        <button type="button" role="menuitem" onClick={() => runChatMenuAction("search", conversation)}>Buscar en el chat</button>
+                        <button type="button" role="menuitem" onClick={() => runChatMenuAction("home", conversation)}>{pinnedChats.includes(conversation.id) ? "Quitar de inicio" : "Agregar a inicio"}</button>
+                        <button type="button" role="menuitem" onClick={() => runChatMenuAction("archive", conversation)}>{archivedChats.includes(conversation.id) ? "Desarchivar" : "Archivar"}</button>
+                        <button className="chat-menu-delete" type="button" role="menuitem" onClick={() => runChatMenuAction("delete", conversation)}>Eliminar</button>
+                      </div>}
+                    </div>
                   )) : <div className="sidebar-empty"><span className="empty-orbit" aria-hidden="true">⦿✧</span><span>Tus conversaciones aparecerán aquí.</span></div>}
                 </section>
               </div>
