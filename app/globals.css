@@ -1224,3 +1224,15 @@ button, textarea { font: inherit; }
  .aion-studio-content { padding:20px 16px 24px!important; }
  .aion-studio-grid>button { min-height:84px; }
 }
+
+
+/* Selector de idioma y acceso de despliegue del Centro AION. */
+.aion-language-control { display:flex!important; flex-direction:row!important; align-items:center; gap:7px!important; margin:0 10px 0 auto!important; color:#888!important; font-size:10px!important; white-space:nowrap; }
+.aion-language-control select { min-height:32px!important; width:auto!important; padding:5px 8px!important; border:1px solid #383838!important; border-radius:9px!important; background:#151515!important; color:#f5f5f5!important; font-size:11px!important; }
+.aion-deploy-link { display:inline-flex; align-items:center; justify-content:center; align-self:flex-start; text-decoration:none; }
+.aion-deploy-docs { align-self:flex-start; color:#c8c8c8; font-size:12px; text-decoration:underline; text-underline-offset:3px; }
+.aion-deploy-docs:hover { color:#fff; }
+@media(max-width:600px) {
+ .aion-language-control { gap:4px!important; margin-right:5px!important; font-size:9px!important; }
+ .aion-language-control select { min-height:29px!important; padding:4px 6px!important; }
+}
