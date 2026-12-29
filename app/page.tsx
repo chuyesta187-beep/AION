@@ -355,6 +355,18 @@ export default function Home() {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(cleanTextForSpeech(value));
     utterance.lang = "es-CO";
+    const availableVoices = window.speechSynthesis.getVoices();
+    const spanishVoices = availableVoices.filter((voice) => /^es(-|_)/i.test(voice.lang));
+    const paisaMaleVoice = spanishVoices.find((voice) =>
+      /^es[-_]co$/i.test(voice.lang) &&
+      /\b(male|masculino|jorge|andres|andrés|juan|carlos|diego|mateo|gonzalo|miguel|pablo)\b/i.test(voice.name)
+    );
+    const otherMaleSpanishVoice = spanishVoices.find((voice) =>
+      /\b(male|masculino|jorge|andres|andrés|juan|carlos|diego|mateo|gonzalo|miguel|pablo)\b/i.test(voice.name)
+    );
+    if (paisaMaleVoice || otherMaleSpanishVoice) {
+      utterance.voice = paisaMaleVoice || otherMaleSpanishVoice || null;
+    }
     utterance.onend = () => setSpeakingIndex(null);
     utterance.onerror = () => setSpeakingIndex(null);
     setSpeakingIndex(index);
