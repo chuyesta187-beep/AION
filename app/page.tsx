@@ -152,6 +152,8 @@ export default function Home() {
   const [authError, setAuthError] = useState("");
   const [messageFeedback, setMessageFeedback] = useState<Record<number, "like" | "dislike">>({});
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
+  const [voiceListening, setVoiceListening] = useState(false);
+  const voiceRecognitionRef = useRef<any>(null);
   const activeRequestRef = useRef<AbortController | null>(null);
   const supabase = createClient();
 
@@ -444,6 +446,49 @@ export default function Home() {
     }
   }
 
+  function toggleVoiceInput() {
+    if (voiceListening) {
+      voiceRecognitionRef.current?.stop();
+      setVoiceListening(false);
+      return;
+    }
+    const browser = window as any;
+    const Recognition = browser.SpeechRecognition || browser.webkitSpeechRecognition;
+    if (!Recognition) {
+      setHistoryError("El reconocimiento de voz no está disponible en este navegador. Puedes usar el dictado del teclado.");
+      return;
+    }
+    const recognition = new Recognition();
+    voiceRecognitionRef.current = recognition;
+    recognition.lang = "es-CO";
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.onresult = (event: any) => {
+      const transcript = Array.from(event.results as ArrayLike<any>)
+        .map((result: any) => result[0]?.transcript || "")
+        .join(" ");
+      setInput((current) => current ? current + " " + transcript : transcript);
+    };
+    recognition.onerror = () => setVoiceListening(false);
+    recognition.onend = () => setVoiceListening(false);
+    try {
+      recognition.start();
+      setVoiceListening(true);
+      setHistoryError("");
+    } catch {
+      setVoiceListening(false);
+      setHistoryError("No se pudo iniciar el micrófono. Revisa el permiso del navegador.");
+    }
+  }
+
+  function notifyCompletion(title: string, body: string) {
+    if (typeof window === "undefined" || !("Notification" in window)) return;
+    if (Notification.permission !== "granted") return;
+    try {
+      if (document.visibilityState === "hidden") new Notification(title, { body, icon: "/aion-logo.svg" });
+    } catch { /* Las notificaciones son opcionales. */ }
+  }
+
   function toggleReadAloud(value: string, index: number) {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     if (speakingIndex === index) {
@@ -561,6 +606,7 @@ export default function Home() {
       setMessages((current) => [...current, { role: "assistant", content: detail }]);
     } finally {
       setLoading(false);
+      notifyCompletion("AION terminó", "Tu imagen ya está lista.");
     }
   }
 
@@ -790,6 +836,7 @@ export default function Home() {
     } finally {
       if (activeRequestRef.current === controller) activeRequestRef.current = null;
       setLoading(false);
+      notifyCompletion("AION respondió", "Tu respuesta ya está disponible.");
     }
   }
 
@@ -1076,6 +1123,9 @@ export default function Home() {
             rows={1}
           />
         </div>
+        <button className={`voice-input-button${voiceListening ? " is-listening" : ""}`} type="button" onClick={toggleVoiceInput} aria-label={voiceListening ? "Detener dictado" : "Dictar mensaje"} title={voiceListening ? "Detener dictado" : "Dictar mensaje"} disabled={loading}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg>
+        </button>
         <button
           className={loading ? "send-button is-stop" : "send-button"}
           type="submit"
