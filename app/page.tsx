@@ -154,6 +154,7 @@ export default function Home() {
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
   const [voiceListening, setVoiceListening] = useState(false);
   const voiceRecognitionRef = useRef<any>(null);
+  const voiceBaseTextRef = useRef("");
   const activeRequestRef = useRef<AbortController | null>(null);
   const supabase = createClient();
 
@@ -460,16 +461,26 @@ export default function Home() {
     }
     const recognition = new Recognition();
     voiceRecognitionRef.current = recognition;
+    voiceBaseTextRef.current = input.trim();
     recognition.lang = "es-CO";
     recognition.continuous = false;
     recognition.interimResults = true;
     recognition.onresult = (event: any) => {
       const transcript = Array.from(event.results as ArrayLike<any>)
         .map((result: any) => result[0]?.transcript || "")
-        .join(" ");
-      setInput((current) => current ? current + " " + transcript : transcript);
+        .join(" ").trim();
+      setInput(voiceBaseTextRef.current ? `${voiceBaseTextRef.current} ${transcript}` : transcript);
     };
-    recognition.onerror = () => setVoiceListening(false);
+    recognition.onerror = (event: any) => {
+      setVoiceListening(false);
+      const errors: Record<string,string> = {
+        "not-allowed": "Permite el acceso al micrófono desde los ajustes del navegador.",
+        "audio-capture": "No se encontró un micrófono disponible.",
+        "no-speech": "No se detectó voz. Pulsa el micrófono e inténtalo otra vez.",
+        "network": "El reconocimiento de voz necesita conexión a Internet."
+      };
+      setHistoryError(errors[event.error] || "No se pudo usar el micrófono. Inténtalo de nuevo.");
+    };
     recognition.onend = () => setVoiceListening(false);
     try {
       recognition.start();
@@ -1123,7 +1134,8 @@ export default function Home() {
             rows={1}
           />
         </div>
-        <button className={`voice-input-button${voiceListening ? " is-listening" : ""}`} type="button" onClick={toggleVoiceInput} aria-label={voiceListening ? "Detener dictado" : "Dictar mensaje"} title={voiceListening ? "Detener dictado" : "Dictar mensaje"} disabled={loading}>
+        <button className={`voice-input-button${voiceListening ? " is-listening" : ""}`} type="button" onClick={toggleVoiceInput} aria-label={voiceListening ? "Detener dictado por voz" : "Dictar mensaje por voz"} title={voiceListening ? "Escuchando… pulsa para detener" : "Dictar mensaje por voz"} disabled={loading}>
+          {voiceListening && <span className="voice-live-dot" aria-hidden="true" />}
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg>
         </button>
         <button
