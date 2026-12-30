@@ -28,10 +28,13 @@ export default function AionStudio({ onPrompt, onOpenSpace }: Props) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [language, setLanguage] = useState<"es" | "en">("es");
+  const [responseStyle, setResponseStyle] = useState<"breve" | "equilibrado" | "detallado">("equilibrado");
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem("aion-language");
+      const savedStyle = localStorage.getItem("aion-response-style");
+      if (savedStyle === "breve" || savedStyle === "equilibrado" || savedStyle === "detallado") setResponseStyle(savedStyle);
       const detected = (navigator.languages?.[0] || navigator.language || "es").toLowerCase().startsWith("en") ? "en" : "es";
       setLanguage(saved === "es" || saved === "en" ? saved : detected);
     } catch { setLanguage("es"); }
@@ -98,7 +101,7 @@ export default function AionStudio({ onPrompt, onOpenSpace }: Props) {
     {open && <div className="aion-studio-backdrop" onClick={() => setOpen(false)}>
       <div className="aion-studio-panel" role="dialog" aria-modal="true" aria-label="Centro de AION" onClick={e => e.stopPropagation()}>
         <header><div><strong>{text.title}</strong><small>{text.subtitle}</small></div><label className="aion-language-control">{text.language}<select value={language} onChange={e=>{const next=e.target.value as "es"|"en";setLanguage(next);localStorage.setItem("aion-language",next);}}><option value="es">Español</option><option value="en">English</option></select></label><button type="button" onClick={() => setOpen(false)} aria-label="Cerrar">×</button></header>
-        <nav>{["Modos IA","Creador web","Mi espacio","Galería","Memoria","Herramientas","Aplicaciones","Deploy"].map(item=><button type="button" className={tab===item?"active":""} onClick={()=>{setTab(item);setStatus("");}} key={item}>{item==="Modos IA"?text.modes:item==="Creador web"?text.creator:item==="Mi espacio"?text.space:item==="Galería"?text.gallery:item==="Memoria"?text.memory:item==="Herramientas"?text.tools:item==="Aplicaciones"?"Aplicaciones":text.deploy}</button>)}</nav>
+        <nav>{["Modos IA","Creador web","Mi espacio","Galería","Memoria","Herramientas","Aplicaciones","Personalizar","Deploy"].map(item=><button type="button" className={tab===item?"active":""} onClick={()=>{setTab(item);setStatus("");}} key={item}>{item==="Modos IA"?text.modes:item==="Creador web"?text.creator:item==="Mi espacio"?text.space:item==="Galería"?text.gallery:item==="Memoria"?text.memory:item==="Herramientas"?text.tools:item==="Aplicaciones"?"Aplicaciones":item==="Personalizar"?"Personalizar":text.deploy}</button>)}</nav>
         <div className="aion-studio-content">
           {tab==="Modos IA" && <><h2>{text.choose}</h2><div className="aion-studio-grid">{modes.map(([name,desc])=><button type="button" className={mode===name?"chosen":""} key={name} onClick={()=>setMode(name)}><b>{name}</b><span>{desc}</span></button>)}</div><p className="aion-studio-hint">Modo activo: {mode}</p><button className="aion-studio-primary" type="button" onClick={()=>{const instruction=modes.find(m=>m[0]===mode)?.[1]||"";onPrompt("Usa este modo de trabajo: "+instruction+"\n\n");setOpen(false);}}>Usar este modo en el chat</button></>}
           {tab==="Creador web" && <><h2>{text.create}</h2><label>{text.siteName}<input value={siteName} onChange={e=>setSiteName(e.target.value)}/></label><label>{text.description}<input value={siteIdea} onChange={e=>setSiteIdea(e.target.value)}/></label><p className="aion-studio-hint">Genera una web inicial con HTML, CSS y JavaScript, lista para ampliar.</p><button className="aion-studio-primary" type="button" onClick={createWebsiteZip}>{text.makeZip}</button></>}
@@ -114,6 +117,7 @@ export default function AionStudio({ onPrompt, onOpenSpace }: Props) {
             ["Crear imagen","Quiero crear una imagen. Ayúdame a preparar una descripción detallada."],
             ["Planificar","Organiza mi idea en tareas y pasos concretos."]
           ].map(([name,prompt])=><button type="button" key={name} onClick={()=>{onPrompt(prompt);setOpen(false);}}><b>{name}</b><span>Abrir esta herramienta en el chat.</span></button>)}</div></>}
+          {tab==="Personalizar" && <><h2>Personalizar AION</h2><p className="aion-studio-hint">Elige cómo quieres recibir las respuestas. La preferencia se guarda en este dispositivo.</p><label>Estilo de respuesta<select value={responseStyle} onChange={event=>{const next=event.target.value as "breve"|"equilibrado"|"detallado";setResponseStyle(next);localStorage.setItem("aion-response-style",next);}}><option value="breve">Breve y directo</option><option value="equilibrado">Equilibrado</option><option value="detallado">Detallado y explicado</option></select></label><button className="aion-studio-primary" type="button" onClick={()=>{const instruction=responseStyle==="breve"?"Responde de forma breve y directa, sin perder información esencial.":responseStyle==="detallado"?"Explica con detalle, ejemplos y pasos claros cuando sea útil.":"Usa respuestas equilibradas: claras, completas y sin extenderte innecesariamente.";onPrompt(instruction+" Aplica esta preferencia en adelante.");setOpen(false);}}>Aplicar preferencia en el chat</button></>}
           {tab==="Deploy" && <><h2>{text.deployTitle}</h2><p className="aion-studio-hint">{text.deployDesc}</p><a className="aion-studio-primary aion-deploy-link" href="https://vercel.com/dashboard" target="_blank" rel="noopener noreferrer">{text.openVercel} ↗</a><a className="aion-deploy-docs" href="https://vercel.com/docs/deployments/overview" target="_blank" rel="noopener noreferrer">{text.docs} ↗</a><p className="aion-studio-hint">{text.deployNote}</p></>}
           {status && <p className="aion-studio-status">{status}</p>}
         </div>
