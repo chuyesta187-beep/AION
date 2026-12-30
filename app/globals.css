@@ -1236,3 +1236,12 @@ button, textarea { font: inherit; }
  .aion-language-control { gap:4px!important; margin-right:5px!important; font-size:9px!important; }
  .aion-language-control select { min-height:29px!important; padding:4px 6px!important; }
 }
+
+
+/* Dictado por voz: mantiene la botonera actual y hereda su estilo monocromático. */
+.voice-input-button { width:40px; height:40px; flex:0 0 40px; display:grid; place-items:center; border:1px solid #333; border-radius:50%; background:#171717; color:#eee; cursor:pointer; }
+.voice-input-button svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.voice-input-button:hover { background:#242424; border-color:#777; }
+.voice-input-button.is-listening { background:#303030; border-color:#fff; color:#fff; }
+.voice-input-button:disabled { opacity:.45; cursor:not-allowed; }
+@media(max-width:600px) { .voice-input-button { width:36px; height:36px; flex-basis:36px; } }
